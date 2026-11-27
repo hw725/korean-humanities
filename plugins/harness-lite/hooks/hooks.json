@@ -7,6 +7,12 @@
         "hooks": [
           {"type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/run.sh\" lite_pretool.py", "timeout": 15}
         ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {"type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/run.sh\" script_encoding_gate.py", "timeout": 10}
+        ]
       }
     ],
     "UserPromptSubmit": [
