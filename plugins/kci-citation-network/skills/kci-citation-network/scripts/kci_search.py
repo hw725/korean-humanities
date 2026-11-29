@@ -43,8 +43,21 @@ def _contains_hanja(text: str) -> bool:
         if 0x3400 <= o <= 0x9FFF or 0xF900 <= o <= 0xFAFF or 0x20000 <= o <= 0x2FA1F:
             return True
     return False
-_TAG_RE = re.compile(r"<[^>]+>")
-_ASCII_TAG_RE = re.compile(r"</?[A-Za-z][^>]*>")
+# 실제 HTML 태그·주석·네임스페이스 태그만 지운다 — 꺾쇠 서명(<朝鮮經國典>·<주례>)은 본문이다.
+# kci-korean-studies-trends/scripts/kci_ingest.py 와 같은 정의(2026-11-29 꺾쇠 삭제 사고, tests/test_kci_angle_bracket_text.py).
+_HTML_TAG_NAMES = (
+    "a|abbr|address|area|article|aside|b|base|bdi|bdo|big|blockquote|body|br|button|caption|center|cite|code|"
+    "col|colgroup|dd|del|details|dfn|div|dl|dt|em|embed|fieldset|figcaption|figure|font|footer|form|frame|"
+    "h[1-6]|head|header|hr|html|i|iframe|img|input|ins|kbd|label|legend|li|link|main|mark|meta|nav|nobr|"
+    "noscript|object|ol|optgroup|option|p|param|pre|q|rb|rp|rt|ruby|s|samp|script|section|select|small|"
+    "source|span|strike|strong|style|sub|summary|sup|table|tbody|td|textarea|tfoot|th|thead|time|title|tr|"
+    "tt|u|ul|var|wbr"
+)
+_TAG_RE = re.compile(
+    rf"<!--.*?-->|</?(?:{_HTML_TAG_NAMES})(?=[\s/>])[^<>]*>|</?[A-Za-z][\w-]*:[\w-]+[^<>]*>",
+    re.I | re.S,
+)
+_ASCII_TAG_RE = _TAG_RE
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "kci_search/0.1; personal research citation-network seed search"
@@ -230,7 +243,8 @@ def split_keywords(value: str) -> list[str]:
     value = clean_text(value)
     if not value:
         return []
-    return [p.strip() for p in re.split(r",|;|ㆍ|·", value) if p.strip()]
+    # KCI 키워드 구분자는 쉼표다. 가운뎃점(·ㆍ)은 《지식·정보》처럼 키워드 안의 글자다.
+    return [p.strip() for p in re.split(r"[,;]", value) if p.strip()]
 
 
 def normalize_article(article: KCIArticle) -> KCIArticle:

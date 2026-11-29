@@ -88,12 +88,27 @@ FIELD_LABELS = {
     "unclassified": "미분류",
 }
 
+# 실제 HTML 태그·주석·네임스페이스 태그만 — kci_ingest.py 의 _TAG_RE 와 같은 정의(2026-11-29 꺾쇠 삭제 사고)
+_HTML_TAG_NAMES = (
+    "a|abbr|address|area|article|aside|b|base|bdi|bdo|big|blockquote|body|br|button|caption|center|cite|code|"
+    "col|colgroup|dd|del|details|dfn|div|dl|dt|em|embed|fieldset|figcaption|figure|font|footer|form|frame|"
+    "h[1-6]|head|header|hr|html|i|iframe|img|input|ins|kbd|label|legend|li|link|main|mark|meta|nav|nobr|"
+    "noscript|object|ol|optgroup|option|p|param|pre|q|rb|rp|rt|ruby|s|samp|script|section|select|small|"
+    "source|span|strike|strong|style|sub|summary|sup|table|tbody|td|textarea|tfoot|th|thead|time|title|tr|"
+    "tt|u|ul|var|wbr"
+)
+_TAG_RE = re.compile(
+    rf"<!--.*?-->|</?(?:{_HTML_TAG_NAMES})(?=[\s/>])[^<>]*>|</?[A-Za-z][\w-]*:[\w-]+[^<>]*>",
+    re.I | re.S,
+)
+
 
 def clean_text(value: object) -> str:
     if value is None:
         return ""
     value = unicodedata.normalize("NFC", str(value))
-    value = re.sub(r"<[^>]+>", " ", value)
+    # 실제 HTML 태그만 지운다 — 코퍼스 제목·키워드의 꺾쇠 서명(<朝鮮經國典>)은 본문이다(kci_ingest.py 와 같은 정의).
+    value = _TAG_RE.sub(" ", value)
     value = re.sub(r"\s+", " ", value)
     return value.strip()
 
