@@ -1,0 +1,431 @@
+{
+ "profile": "korean-studies-korean_studies",
+ "version": 1,
+ "description": "기타 한국학 학술지 23종 — 한국학 6분야 141종 프로필(kci_korean_studies_journals_6fields.json)에서 이 분야만 나눈 것. 학술지를 더하려면 scripts/kci_add_journal.py 를 쓴다.",
+ "selection_policy": "KCI SERE_NM 검색(2021–2025)에서 학술지 표기가 name 또는 aliases 와 정확일치하고, 학술지 권호 페이지에서 2021–2025 논문이 실제로 확인된 학술지만 넣는다. 동명 학술지가 있어 모든 항목에 kci_sere_id 를 적는다(수집기가 sereId 를 먼저 대조).",
+ "verification_policy": "2026-11-29 실측: profile/journal_verify.jsonl(검색·표본), profile/sere_counts.jsonl(권호 페이지 2021·2025 편수·등재 구분).",
+ "last_verified": "2026-11-29",
+ "field_definitions": {
+  "korean_studies": "기타 한국학"
+ },
+ "journals": [
+  {
+   "name": "한국학",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "종합",
+   "publisher": "한국학중앙연구원",
+   "kci_sere_id": "000772",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003273345",
+    "journal": "한국학",
+    "title": "천주교를 둘러싼 국가 척사론의 논리와 그 이격",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_studies"
+  },
+  {
+   "name": "민족문화연구",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "종합",
+   "publisher": "민족문화연구원",
+   "kci_sere_id": "000804",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003275231",
+    "journal": "민족문화연구",
+    "title": "글로벌 시대 한국학 연구의 과제",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_studies"
+  },
+  {
+   "name": "동방학지",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "종합",
+   "publisher": "국학연구원",
+   "kci_sere_id": "001255",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003297299",
+    "journal": "동방학지",
+    "title": "1950년대 한국의 ‘소골주사’ 관행과 ‘미용정형’으로서 호르몬·성전환 인식",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_studies"
+  },
+  {
+   "name": "대동문화연구",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "종합",
+   "publisher": "대동문화연구원",
+   "kci_sere_id": "000956",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003284831",
+    "journal": "대동문화연구",
+    "title": "퀴어 마그나카르타— 민주화 이후 성적 시민권 담론의 정치적 성격",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_studies"
+  },
+  {
+   "name": "한국문화",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "종합",
+   "publisher": "규장각한국학연구원",
+   "kci_sere_id": "001253",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003289174",
+    "journal": "한국문화",
+    "title": "재독 한인 음악 유학생의 음악적 정체성에 관한 예비연구",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_studies"
+  },
+  {
+   "name": "한국학연구",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "종합",
+   "publisher": "한국학연구소",
+   "kci_sere_id": "001661",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003278706",
+    "journal": "한국학연구",
+    "title": "1920년대 후반 『朝鮮之光』의 전통 담론 :‘유물-유심’ 논쟁을 중심으로",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_studies"
+  },
+  {
+   "name": "한국학연구",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "종합",
+   "publisher": "한국학연구소",
+   "kci_sere_id": "SER000012168",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003273596",
+    "journal": "한국학연구",
+    "title": "조선왕조의 ‘侯國’ 외교－15세기 대일외교를 중심으로－",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_studies"
+  },
+  {
+   "name": "한국학논집",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "종합",
+   "publisher": "한국학연구학회",
+   "kci_sere_id": "001843",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003279962",
+    "journal": "한국학논집",
+    "title": "대구 시민성의 재구성 : 2024-2025 대구시민시국대회에서의 수행성, 마주침, 연대",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "국학연구",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "종합",
+   "publisher": "한국국학진흥원",
+   "kci_sere_id": "001834",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003274538",
+    "journal": "국학연구",
+    "title": "『고산집』에 담긴 이유장(1625~1701)의 모습 — 명현의 발견, 가문과 학문 전통의 개발",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "영남학",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "지역학",
+   "publisher": "영남문화연구원",
+   "kci_sere_id": "002018",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003291771",
+    "journal": "영남학",
+    "title": "동해안 별신굿 무가에 나타난 음악적 즉흥의 면모 ― 김동언 무녀의 성주굿 ‘청보 무가’를 중심으로 ―",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "남도문화연구",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "지역학",
+   "publisher": "남도문화연구소",
+   "kci_sere_id": "SER000001883",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003298339",
+    "journal": "남도문화연구",
+    "title": "백제 人面鳥 圖像의 유형과 함의",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "지방사와 지방문화",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "지역학",
+   "publisher": "역사문화학회",
+   "kci_sere_id": "001407",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003272396",
+    "journal": "지방사와 지방문화",
+    "title": "1960년 7·29총선과 전북 순창 지역정치의 변동: 김병로의 낙선과 홍영기의 부상",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국민족문화",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "종합",
+   "publisher": "한국민족문화연구소",
+   "kci_sere_id": "001560",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003272317",
+    "journal": "한국민족문화",
+    "title": "조귀명 「추기동협유상」의 이질적 요소와 그 결합 원리 연구- ‘기(奇)’ 개념의 작동 방식을 중심으로 -",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "민족문화논총",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "종합",
+   "publisher": "민족문화연구소",
+   "kci_sere_id": "001644",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003284152",
+    "journal": "민족문화논총",
+    "title": "구암 김취문(1509~1570)의 학문적 성향과 관료 활동",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국문화연구",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "종합",
+   "publisher": "한국문화연구원",
+   "kci_sere_id": "SER000014556",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003297137",
+    "journal": "한국문화연구",
+    "title": "젠더를 사유하는 문학주의자‘들’",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국학논총",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "종합",
+   "publisher": "한국학연구소",
+   "kci_sere_id": "SER000013600",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003233761",
+    "journal": "한국학논총",
+    "title": "울주 천전리 각석의 金郞銘 검토",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "동양학",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "종합",
+   "publisher": "동양학연구원",
+   "kci_sere_id": "000715",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003257756",
+    "journal": "동양학",
+    "title": "재일조선인의",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국민속학",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "민속학",
+   "publisher": "한국민속학회",
+   "kci_sere_id": "000983",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003273528",
+    "journal": "한국민속학",
+    "title": "한국의 명당과 풍수 사상에 관한 연구 －고려 및 조선시대 음택을 중심으로－",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "비교민속학",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "민속학",
+   "publisher": "비교민속학회",
+   "kci_sere_id": "000738",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003263443",
+    "journal": "비교민속학",
+    "title": "줄풍류 영산회상의 지역 횡단적 창조성－1959년 녹음 영산회상의 수행적 분석을 중심으로－",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "장서각",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "고문헌",
+   "publisher": "한국학중앙연구원",
+   "kci_sere_id": "001808",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "aliases": [
+    "藏書閣"
+   ]
+  },
+  {
+   "name": "규장각",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "고문헌",
+   "publisher": "규장각한국학연구원",
+   "kci_sere_id": "SER000011460",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003260270",
+    "journal": "규장각",
+    "title": "조선 왕실 임시·비상 의료 기구 시약청(侍藥廳)·의약청(議藥廳) 연구: 제도적 성격, 기능별 역할, 공간 운용",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "서지학연구",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "서지학",
+   "publisher": "한국서지학회",
+   "kci_sere_id": "000060",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003279391",
+    "journal": "서지학연구",
+    "title": "「朱子大全」과 「朱子書節要」 및 「御定朱書百選」 권2의 텍스트 비교에 관한 연구",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국사상사학",
+   "field": "korean_studies",
+   "priority": 1,
+   "source_category": "기타 한국학",
+   "source_subfield": "사상사",
+   "publisher": "한국사상사학회",
+   "kci_sere_id": "SER000002074",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003294822",
+    "journal": "한국사상사학",
+    "title": "정도전의 총재육부론(冢宰六部論)과 의정부(議政府)･6조(曹)의 성립",
+    "year": "2025"
+   }
+  }
+ ]
+}

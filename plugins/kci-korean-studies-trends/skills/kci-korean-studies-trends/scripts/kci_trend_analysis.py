@@ -133,6 +133,12 @@ def load_profile(path: Path) -> list[dict[str, object]]:
     return [item for item in journals if isinstance(item, dict)]
 
 
+def load_field_definitions(path: Path) -> dict[str, str]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    defs = data.get("field_definitions") if isinstance(data, dict) else None
+    return {str(k): str(v) for k, v in defs.items()} if isinstance(defs, dict) else {}
+
+
 def field_label(field: str) -> str:
     return FIELD_LABELS.get(field, field)
 
@@ -690,10 +696,12 @@ def render_report(
         "verification_scope: abstract-only",
         "---",
         "",
-        f"# {title_year} KCI {scope_label} 동향 전수조사",
+        # 여러 해를 한 덩어리로 센 분포를 《동향》이라 부르지 않는다(2026-11-29 사용자 지적) — 연도 비교는 kci_topic_embed.py
+        f"# {title_year} KCI {scope_label} 주제어 분포 전수조사",
         "",
         "## 조사 범위",
         "",
+        "- 이 보고서는 대상 기간의 논문을 한 덩어리로 센 분포다. 연도별 변화(동향)는 보여 주지 않는다",
         f"- 대상 논문 수: {len(records)}",
         f"- 대상 학술지: 엑셀 기반 KCI 프로필 {profile_count}종",
         "- 근거 자료: KCI 서지정보, 초록, 키워드",
@@ -778,7 +786,7 @@ def main() -> int:
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
     parser.add_argument("--year", type=int)
     parser.add_argument("--field", action="append",
-                        help="분석 field 필터. 예: hanmun, hanmun_education, korean_history, history_education. 여러 번 지정 가능")
+                        help="분석 field 필터. 키(korean_language) 또는 프로필 field_definitions 의 이름(국어학). 여러 번 지정 가능")
     parser.add_argument("--window-label", default="")
     parser.add_argument("--top-n-terms", type=int, default=20)
     parser.add_argument("--representative-per-field", type=int, default=0,
@@ -799,10 +807,13 @@ def main() -> int:
 
     records = dedupe_records(load_jsonl(args.corpus))
     profile = load_profile(args.profile)
+    defs = load_field_definitions(args.profile)
+    FIELD_LABELS.update(defs)  # 프로파일이 적은 분야 이름을 보고서에 쓴다(국어교육 등 새 분야)
     records = apply_profile_overrides(records, profile)
     if args.year:
         records = [record for record in records if clean_text(record.get("year")) == str(args.year)]
-    selected_fields = set(args.field or []) or None
+    by_label = {clean_text(v): key for key, v in FIELD_LABELS.items()}
+    selected_fields = {by_label.get(clean_text(f), clean_text(f)) for f in (args.field or [])} or None
     if selected_fields:
         records = [record for record in records if record_field(record) in selected_fields]
         profile = [item for item in profile if clean_text(item.get("field")) in selected_fields]

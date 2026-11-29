@@ -1,0 +1,586 @@
+{
+ "profile": "korean-studies-korean_history",
+ "version": 1,
+ "description": "한국사 학술지 30종 — 한국학 6분야 141종 프로필(kci_korean_studies_journals_6fields.json)에서 이 분야만 나눈 것. 학술지를 더하려면 scripts/kci_add_journal.py 를 쓴다.",
+ "selection_policy": "KCI SERE_NM 검색(2021–2025)에서 학술지 표기가 name 또는 aliases 와 정확일치하고, 학술지 권호 페이지에서 2021–2025 논문이 실제로 확인된 학술지만 넣는다. 동명 학술지가 있어 모든 항목에 kci_sere_id 를 적는다(수집기가 sereId 를 먼저 대조).",
+ "verification_policy": "2026-11-29 실측: profile/journal_verify.jsonl(검색·표본), profile/sere_counts.jsonl(권호 페이지 2021·2025 편수·등재 구분).",
+ "last_verified": "2026-11-29",
+ "field_definitions": {
+  "korean_history": "한국사"
+ },
+ "journals": [
+  {
+   "name": "역사학보",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "종합",
+   "publisher": "역사학회",
+   "kci_sere_id": "000356",
+   "kci_grade": "우수등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003293215",
+    "journal": "역사학보",
+    "title": "독립운동사 연구의 새로운 이정표를 제시하다 - 정병준, 『김규식과 그의 시대』(서울, 돌베개, 2025) -",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_history"
+  },
+  {
+   "name": "진단학보",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "한국학 종합",
+   "publisher": "진단학회",
+   "kci_sere_id": "000336",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "aliases": [
+    "진단학보(震檀學報)",
+    "震檀學報"
+   ],
+   "kci_sample": {
+    "kci_id": "ART003296268",
+    "journal": "진단학보",
+    "title": "龍頭山 古墳群 발굴보고서의 검토",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_history"
+  },
+  {
+   "name": "한국사연구",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "한국사 종합",
+   "publisher": "한국사연구회",
+   "kci_sere_id": "000361",
+   "kci_grade": "우수등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003296684",
+    "journal": "한국사연구",
+    "title": "전쟁과 돌봄 - 『제시의 일기』를 통해 본 중일전쟁기 임시정부 가족의 일상과 젠더",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_history"
+  },
+  {
+   "name": "사학연구",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "종합",
+   "publisher": "한국사학회",
+   "kci_sere_id": "001261",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003297781",
+    "journal": "사학연구",
+    "title": "고려의 對宋留學生 파견과 문화 외교",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_history"
+  },
+  {
+   "name": "역사와 현실",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "한국사 종합",
+   "publisher": "한국역사연구회",
+   "kci_sere_id": "000054",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003297167",
+    "journal": "역사와 현실",
+    "title": "한국 도시공간의 기획과 연결 : 전후 재건에서 발전국가의 공간 논리까지",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_history"
+  },
+  {
+   "name": "한국고대사연구",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "고대사",
+   "publisher": "한국고대사학회",
+   "kci_sere_id": "000848",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003297399",
+    "journal": "한국고대사연구",
+    "title": "385년 고구려의 요동·현도 공격과 前後 요동 지역의 인구이동",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_history"
+  },
+  {
+   "name": "역사논총",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "고대사",
+   "publisher": "서강사학연구회",
+   "kci_sere_id": "SER000003941",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "aliases": [
+    "한국고대사탐구",
+    "역사논총(歷史論叢)",
+    "Historical Vistas"
+   ],
+   "kci_sample": {
+    "kci_id": "ART003281342",
+    "journal": "역사논총",
+    "title": "「순목황후 묘지명」과9세기 초 발해의 풍경",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_history"
+  },
+  {
+   "name": "한국중세사연구",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "고려·중세사",
+   "publisher": "한국중세사학회",
+   "kci_sere_id": "001262",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003272657",
+    "journal": "한국중세사연구",
+    "title": "고려 최충헌 집권기 시회(詩會)를 통해 본 문신정책과 최충헌의 정치적 위상-시제(詩題)와 희종 4년 3월 응제시(應製詩)를 중심으로-",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_history"
+  },
+  {
+   "name": "조선시대사학보",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "조선시대사",
+   "publisher": "조선시대사학회",
+   "kci_sere_id": "000303",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003288039",
+    "journal": "조선시대사학보",
+    "title": "조선 후기 지방교육의 체계 재편 논의와 대구향교의 운영 양상",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_history"
+  },
+  {
+   "name": "한국근현대사연구",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "근현대사",
+   "publisher": "한국근현대사학회",
+   "kci_sere_id": "001258",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003297589",
+    "journal": "한국근현대사연구",
+    "title": "1908~1910년 일제의 감옥 설치와 의병의 탈옥",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_history"
+  },
+  {
+   "name": "역사와 담론",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "종합(지역기반)",
+   "publisher": "호서사학회",
+   "kci_sere_id": "001545",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003261946",
+    "journal": "역사와 담론",
+    "title": "楚國 간독 연구를 위한 모범적 善本 (武漢大學簡帛研究中心 等 編, \"楚地出土戰國簡冊合集\", 北京: 文物出版社, 2011~2024)",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_history"
+  },
+  {
+   "name": "역사와 경계",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "종합(지역기반)",
+   "publisher": "부산경남사학회",
+   "kci_sere_id": "001396",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "aliases": [
+    "역사와경계"
+   ],
+   "kci_sample": {
+    "kci_id": "ART003298435",
+    "journal": "역사와경계",
+    "title": "조선 전기 일본의 위사: 세조 대 상서(祥瑞) 축하사 성격 연구",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_history"
+  },
+  {
+   "name": "역사민속학",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "역사민속",
+   "publisher": "한국역사민속학회",
+   "kci_sere_id": "000849",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003295461",
+    "journal": "역사민속학",
+    "title": "일제강점기 제주 지역에서의 증산계 신종교의 역사적 전개와 그 기억",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_history"
+  },
+  {
+   "name": "역사와 실학",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "실학·역사",
+   "publisher": "역사실학회",
+   "kci_sere_id": "002032",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003273211",
+    "journal": "역사와 실학",
+    "title": "15～16세기 경연(經筵)에서의 예교(禮敎) 논의와 풍속 교화",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_history"
+  },
+  {
+   "name": "역사교육",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "역사교육",
+   "publisher": "역사교육연구회",
+   "kci_sere_id": "000198",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003298575",
+    "journal": "역사교육",
+    "title": "‘이에나가 사부로 교과서 재판’의 전개 과정과 역사교육 성찰",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=history_education"
+  },
+  {
+   "name": "역사교육연구",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "역사교육",
+   "publisher": "한국역사교육학회",
+   "kci_sere_id": "SER000010269",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003267710",
+    "journal": "역사교육연구",
+    "title": "『역사적 사고를 넘어: 치유적 역사교육으로의 전환』-Shifting the Lens in History Education: Centering Racial and Ethnic Knowledge in the Classroom(Harvard Education Press, 2025)",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=history_education"
+  },
+  {
+   "name": "역사교육논집",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "역사교육",
+   "publisher": "역사교육학회",
+   "kci_sere_id": "002017",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003259725",
+    "journal": "역사교육논집",
+    "title": "고등학교 한국사 교과서의 조선시대 수령 서술과 개선 방향",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=history_education"
+  },
+  {
+   "name": "역사와교육",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "역사교육",
+   "publisher": "역사와교육학회",
+   "kci_sere_id": "SER000003964",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "aliases": [
+    "역사와 교육"
+   ],
+   "kci_sample": {
+    "kci_id": "ART003275123",
+    "journal": "역사와교육",
+    "title": "역사와교육 41집 편집노트",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=history_education"
+  },
+  {
+   "name": "한국독립운동사연구",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "근현대사(독립운동)",
+   "publisher": "한국독립운동사연구소",
+   "kci_sere_id": "001260",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003265755",
+    "journal": "한국독립운동사연구",
+    "title": "동아시아 평화를 위한 역사인식의 모색과 과제 -『평화를 여는 역사』, 휴머니스트, 2025-",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국민족운동사연구",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "근현대사(민족운동)",
+   "publisher": "한국민족운동사학회",
+   "kci_sere_id": "000827",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003281107",
+    "journal": "한국민족운동사연구",
+    "title": "통일교육의 현장: 최전방에서 만난 통일의 희망",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "역사비평",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "한국사 종합",
+   "publisher": "역사문제연구소",
+   "kci_sere_id": "000293",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003271644",
+    "journal": "역사비평",
+    "title": "4월혁명 이후 한국의 중립국·비동맹 외교와 그 한계",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한일관계사연구",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "대외관계사",
+   "publisher": "한일관계사학회",
+   "kci_sere_id": "001395",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003273254",
+    "journal": "한일관계사연구",
+    "title": "근대 국제법상 강대국 일본의 약소국 한국 병합에 대한 고찰",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "사림",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "종합",
+   "publisher": "수선사학회",
+   "kci_sere_id": "001587",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003262645",
+    "journal": "사림",
+    "title": "사회 네트워크 분석을 통해 본 신라 중고기 왕실가족과 성씨 인식",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "대구사학",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "종합(지역기반)",
+   "publisher": "대구사학회",
+   "kci_sere_id": "000893",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003274965",
+    "journal": "대구사학",
+    "title": "독일 계몽주의 지식인 게오르크 포르스터의 비서구 세계 인식과 유럽중심주의 문제",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "동국사학",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "종합",
+   "publisher": "동국역사문화연구소",
+   "kci_sere_id": "SER000009711",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003296521",
+    "journal": "동국사학",
+    "title": "금대 후기의 道學書 전래와 그 영향에 관한 연구",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "백산학보",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "고대사·대외관계",
+   "publisher": "백산학회",
+   "kci_sere_id": "001252",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003293567",
+    "journal": "백산학보",
+    "title": "고구려 전기 국정 운영에 관한 小考",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "역사문화연구",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "종합",
+   "publisher": "역사문화연구소",
+   "kci_sere_id": "000940",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003267383",
+    "journal": "역사문화연구",
+    "title": "영남 남인 高仁繼(1564-1647)의 향촌 활동과 관직 생활 -『月峯日錄』을 중심으로",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "역사와 세계",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "종합(지역기반)",
+   "publisher": "효원사학회",
+   "kci_sere_id": "SER000000776",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003293112",
+    "journal": "역사와 세계",
+    "title": "1930~1960년대 낙동강 ‘개발’과 물 이용 방식의 변화 - 부산 상수도 확장공사를 중심으로 -",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "선사와 고대",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "고대사",
+   "publisher": "한국고대학회",
+   "kci_sere_id": "001749",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003292352",
+    "journal": "선사와 고대",
+    "title": "선사ㆍ고대의 금강 상류역 인구동태 연구",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "고고학",
+   "field": "korean_history",
+   "priority": 1,
+   "source_category": "한국사",
+   "source_subfield": "고고학",
+   "publisher": "중부고고학회",
+   "kci_sere_id": "002037",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003280554",
+    "journal": "고고학",
+    "title": "기원전 4000년경 메소포타미아 초기 도시 공방의 곡물 부산물 자원화 -텔 브락 유적 탄화식물유체를 중심으로-",
+    "year": "2025"
+   }
+  }
+ ]
+}

@@ -1,0 +1,330 @@
+{
+ "profile": "korean-studies-hanmun",
+ "version": 1,
+ "description": "한문학 학술지 16종 — 한국학 6분야 141종 프로필(kci_korean_studies_journals_6fields.json)에서 이 분야만 나눈 것. 학술지를 더하려면 scripts/kci_add_journal.py 를 쓴다.",
+ "selection_policy": "KCI SERE_NM 검색(2021–2025)에서 학술지 표기가 name 또는 aliases 와 정확일치하고, 학술지 권호 페이지에서 2021–2025 논문이 실제로 확인된 학술지만 넣는다. 동명 학술지가 있어 모든 항목에 kci_sere_id 를 적는다(수집기가 sereId 를 먼저 대조).",
+ "verification_policy": "2026-11-29 실측: profile/journal_verify.jsonl(검색·표본), profile/sere_counts.jsonl(권호 페이지 2021·2025 편수·등재 구분).",
+ "last_verified": "2026-11-29",
+ "field_definitions": {
+  "hanmun": "한문학"
+ },
+ "journals": [
+  {
+   "name": "한국한문학연구",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "한문학 일반",
+   "publisher": "한국한문학회",
+   "kci_sere_id": "000273",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003293687",
+    "journal": "한국한문학연구",
+    "title": "『論語‧爲政』 ‘子曰, 色難’ 원의 탐구-‘賢賢易色, 難’ 혹은 ‘至極精誠, 難’의 관점에서-",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=hanmun"
+  },
+  {
+   "name": "동방한문학",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "한문학 일반",
+   "publisher": "동방한문학회",
+   "kci_sere_id": "000973",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003284738",
+    "journal": "동방한문학",
+    "title": "한국 한시에 나타난 ‘기러기’ 의상(意象)의 표출 양상과 그 의미 -기러기의 울음을 나타내는 ‘문안(聞鴈)’시를 중심으로-",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=hanmun"
+  },
+  {
+   "name": "대동한문학",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "한문학 일반",
+   "publisher": "대동한문학회 (구.교남한문학회)",
+   "kci_sere_id": "001498",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "aliases": [
+    "대동한문학(大東漢文學)"
+   ],
+   "kci_sample": {
+    "kci_id": "ART003293033",
+    "journal": "대동한문학(大東漢文學)",
+    "title": "養直 都聖兪의 금호강 船遊 활동과 공간 인식",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=hanmun"
+  },
+  {
+   "name": "한문학보",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "한문학 일반",
+   "publisher": "우리한문학회",
+   "kci_sere_id": "001598",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "aliases": [
+    "漢文學報",
+    "한문학보(漢文學報)"
+   ],
+   "kci_sample": {
+    "kci_id": "ART003287079",
+    "journal": "漢文學報",
+    "title": "槐亭 南峻衡의 생애와 시문학",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=hanmun"
+  },
+  {
+   "name": "한국한시연구",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "한시",
+   "publisher": "한국한시학회",
+   "kci_sere_id": "000619",
+   "kci_grade": "등재 표시 없음(2026-11-29 학술지 페이지)",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART002907671",
+    "journal": "한국한시연구",
+    "title": "金鑢 한시에 나타난 자기 인식",
+    "year": "2022"
+   },
+   "origin": "동봉 47종(v4) field=hanmun"
+  },
+  {
+   "name": "한문학논집",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "한문학 일반",
+   "publisher": "근역한문학회",
+   "kci_sere_id": "SER000008636",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "aliases": [
+    "漢文學論集",
+    "한문학논집(漢文學論集)"
+   ],
+   "kci_sample": {
+    "kci_id": "ART003262971",
+    "journal": "한문학논집(漢文學論集)",
+    "title": "강우지역 학술의 전개와 전망-江右學 정립을 위한 試論的 고찰",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=hanmun"
+  },
+  {
+   "name": "온지논총",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "한문학·고전(학제간)",
+   "publisher": "온지학회",
+   "kci_sere_id": "001782",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003261050",
+    "journal": "온지논총",
+    "title": "1636년 통신사 관련 기록의 서사 전략 비교 — 디지털 병렬 분석 시스템의 고안과 활용 —",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=hanmun"
+  },
+  {
+   "name": "한국실학연구",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "실학",
+   "publisher": "한국실학학회",
+   "kci_sere_id": "001622",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003294893",
+    "journal": "한국실학연구",
+    "title": "두 개의 自主之權, 자유로운 결단과 主權",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=hanmun"
+  },
+  {
+   "name": "동양고전연구",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "동양고전·경학",
+   "publisher": "동양고전학회",
+   "kci_sere_id": "001739",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003294866",
+    "journal": "동양고전연구",
+    "title": "李梅窓 한시의 美的 특질과 여성 한문학의 위상",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=hanmun"
+  },
+  {
+   "name": "민족문화",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "고전번역",
+   "publisher": "한국고전번역원",
+   "kci_sere_id": "001842",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "aliases": [
+    "민족문화(民族文化)",
+    "民族文化"
+   ],
+   "kci_sample": {
+    "kci_id": "ART003270753",
+    "journal": "민족문화",
+    "title": "貞明公主의 정치적 위상 변화와 그 역사적 함의",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=hanmun"
+  },
+  {
+   "name": "고전번역연구",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "고전번역",
+   "publisher": "한국고전번역학회",
+   "kci_sere_id": "SER000003547",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003294605",
+    "journal": "고전번역연구",
+    "title": "AI 기반 한시 번역 활용 전략 연구 －대화형 번역과정과 오역 탐지 능력을 중심으로－",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=hanmun"
+  },
+  {
+   "name": "漢文敎育論集",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "한문교육",
+   "publisher": "한국한문교육학회",
+   "kci_sere_id": "000655",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "aliases": [
+    "한문교육연구",
+    "한문교육논집",
+    "漢文教育論集"
+   ],
+   "kci_sample": {
+    "kci_id": "ART003294923",
+    "journal": "漢文敎育論集",
+    "title": "2022 개정 漢文科 교육과정에 따른 ‘한문’ 교과서의 단원 구성과 제재 분석 -중학교 ‘한문’ 교과서 11종을 대상으로-",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=hanmun_education"
+  },
+  {
+   "name": "한문고전연구",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "한문학 일반",
+   "publisher": "한국한문고전학회",
+   "kci_sere_id": "002001",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "aliases": [
+    "漢文古典硏究"
+   ]
+  },
+  {
+   "name": "동아한학연구",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "한자·한문",
+   "publisher": "고려대학교 부설 한자한문연구소",
+   "kci_sere_id": "SER000013234",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003276400",
+    "journal": "동아한학연구",
+    "title": "하버드-옌칭 연구소 방문학자 후기",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "漢字漢文敎育",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "한문교육",
+   "publisher": "한국한자한문교육학회",
+   "kci_sere_id": "001732",
+   "kci_grade": "등재 표시 없음(2026-11-29 학술지 페이지)",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART002782656",
+    "journal": "漢字漢文敎育",
+    "title": "실시간 원격수업의 학습 장애 요인 분석과 개선 방안을 적용한 한문과 원격수업 사례 연구",
+    "year": "2021"
+   }
+  },
+  {
+   "name": "동양한문학연구",
+   "field": "hanmun",
+   "priority": 1,
+   "source_category": "한문학",
+   "source_subfield": "한문학 일반",
+   "publisher": "동양한문학회",
+   "kci_sere_id": "001663",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003257662",
+    "journal": "동양한문학연구",
+    "title": "朝鮮朝時期文學圖像體系與特徵研究",
+    "year": "2025"
+   }
+  }
+ ]
+}

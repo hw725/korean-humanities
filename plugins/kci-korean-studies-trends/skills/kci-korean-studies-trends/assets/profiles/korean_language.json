@@ -1,0 +1,307 @@
+{
+ "profile": "korean-studies-korean_language",
+ "version": 1,
+ "description": "국어학 학술지 16종 — 한국학 6분야 141종 프로필(kci_korean_studies_journals_6fields.json)에서 이 분야만 나눈 것. 학술지를 더하려면 scripts/kci_add_journal.py 를 쓴다.",
+ "selection_policy": "KCI SERE_NM 검색(2021–2025)에서 학술지 표기가 name 또는 aliases 와 정확일치하고, 학술지 권호 페이지에서 2021–2025 논문이 실제로 확인된 학술지만 넣는다. 동명 학술지가 있어 모든 항목에 kci_sere_id 를 적는다(수집기가 sereId 를 먼저 대조).",
+ "verification_policy": "2026-11-29 실측: profile/journal_verify.jsonl(검색·표본), profile/sere_counts.jsonl(권호 페이지 2021·2025 편수·등재 구분).",
+ "last_verified": "2026-11-29",
+ "field_definitions": {
+  "korean_language": "국어학"
+ },
+ "journals": [
+  {
+   "name": "국어학",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "국어학",
+   "publisher": "국어학회",
+   "kci_sere_id": "000064",
+   "kci_grade": "우수등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "aliases": [
+    "國語學",
+    "국어학(國語學)"
+   ],
+   "kci_sample": {
+    "kci_id": "ART003285376",
+    "journal": "國語學",
+    "title": "漢兒言語와 漢吏文 -조선이문의 형성 과정을 중심으로-",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_language"
+  },
+  {
+   "name": "한국어학",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "국어학",
+   "publisher": "한국어학회",
+   "kci_sere_id": "000626",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003266060",
+    "journal": "한국어학",
+    "title": "≪문화어학습≫에 나타난 북한 어휘교육의 특징과 남북한 통합을 위한 시사점",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_language"
+  },
+  {
+   "name": "국어사연구",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "국어사",
+   "publisher": "국어사학회",
+   "kci_sere_id": "SER000009780",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003258004",
+    "journal": "국어사연구",
+    "title": "｢시일야방성대곡(是日也放聲大哭)｣의 글쓰기 재고",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "형태론",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "문법(형태론)",
+   "publisher": "형태론",
+   "kci_sere_id": "000932",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003268438",
+    "journal": "형태론",
+    "title": "한국어 종합 합성어에서의 재분석과 빈도 효과",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한글",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "국어학 일반",
+   "publisher": "한글학회",
+   "kci_sere_id": "000020",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003279039",
+    "journal": "한글",
+    "title": "‘굳이’의 의미와 용법 변화 연구",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "우리말글",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "국어학 일반",
+   "publisher": "우리말글학회",
+   "kci_sere_id": "001206",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003293450",
+    "journal": "우리말글",
+    "title": "뉴스 담화의 구조와 분석의 실제 - 신문 기사를 중심으로 -",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국어 의미학",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "의미론",
+   "publisher": "한국어의미학회",
+   "kci_sere_id": "001001",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003291094",
+    "journal": "한국어 의미학",
+    "title": "‘지나치게’의 의미구성에 대한 개념적 혼성 분석",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "방언학",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "방언학",
+   "publisher": "한국방언학회",
+   "kci_sere_id": "SER000009639",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003287402",
+    "journal": "방언학",
+    "title": "전북방언 어휘 연구의 성과와 전망",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한말연구",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "국어학 일반",
+   "publisher": "한말연구학회",
+   "kci_sere_id": "001495",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003269500",
+    "journal": "한말연구",
+    "title": "한국어교육의 문법 기술 내용 확장을 위한 시론 -‘완전’, ‘-었어서’를 중심으로-",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "우리말연구",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "국어학 일반",
+   "publisher": "우리말학회",
+   "kci_sere_id": "001207",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003260673",
+    "journal": "우리말연구",
+    "title": "문어의 한계와 구어의 가능성: 단일언어주의를 넘어서",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "구결연구",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "국어사(구결)",
+   "publisher": "구결학회",
+   "kci_sere_id": "000709",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003238533",
+    "journal": "구결연구",
+    "title": "언어 유형론으로 조망한 동아시아의 한자 변용 제브 핸델(Zev Handel) 지음, 이용 외 옮김, 󰡔동아시아의 한자󰡕-중국 문자의 차용과 변용-(역락, 2025, 551쪽)",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국사전학",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "사전학",
+   "publisher": "한국사전학회",
+   "kci_sere_id": "SER000008881",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003271070",
+    "journal": "한국사전학",
+    "title": "초등학생을 위한 『표준 한국어』문화 내용 분석 - 개정 전 『표준 한국어』와의 비교를 통해-",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "텍스트언어학",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "텍스트언어학",
+   "publisher": "한국텍스트언어학회",
+   "kci_sere_id": "000916",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003292769",
+    "journal": "텍스트언어학",
+    "title": "Suspense Effect and Lexical Cohesion -Analysis of Ray Bradbury",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "음성음운형태론연구",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "음운·형태",
+   "publisher": "한국음운론학회",
+   "kci_sere_id": "000584",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003280667",
+    "journal": "음성음운형태론연구",
+    "title": "Consonantal Duration Affected by Phonological Contexts and Sociolinguistic Factors: A corpus study of the Korean affricate [tʃ*]",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "담화와 인지",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "담화·인지언어학",
+   "publisher": "담화·인지언어학회",
+   "kci_sere_id": "000477",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003267405",
+    "journal": "담화와 인지",
+    "title": "Metaphor Processing in Political Discourse : A Comparative Evaluation of Conceptual Mapping in GPT-4 and Gemini",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "사회언어학",
+   "field": "korean_language",
+   "priority": 1,
+   "source_category": "국어학",
+   "source_subfield": "사회언어학",
+   "publisher": "한국사회언어학회",
+   "kci_sere_id": "001029",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003282732",
+    "journal": "사회언어학",
+    "title": "영어매개강의(EMI) 환경 유학생의 언어 태도 연구: 다언어 상황 속 영어와 한국어에 대한 인식과 태도를 중심으로",
+    "year": "2025"
+   }
+  }
+ ]
+}

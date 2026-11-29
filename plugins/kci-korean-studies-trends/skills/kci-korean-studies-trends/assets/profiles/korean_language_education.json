@@ -1,0 +1,304 @@
+{
+ "profile": "korean-studies-korean_language_education",
+ "version": 1,
+ "description": "국어교육 학술지 16종 — 한국학 6분야 141종 프로필(kci_korean_studies_journals_6fields.json)에서 이 분야만 나눈 것. 학술지를 더하려면 scripts/kci_add_journal.py 를 쓴다.",
+ "selection_policy": "KCI SERE_NM 검색(2021–2025)에서 학술지 표기가 name 또는 aliases 와 정확일치하고, 학술지 권호 페이지에서 2021–2025 논문이 실제로 확인된 학술지만 넣는다. 동명 학술지가 있어 모든 항목에 kci_sere_id 를 적는다(수집기가 sereId 를 먼저 대조).",
+ "verification_policy": "2026-11-29 실측: profile/journal_verify.jsonl(검색·표본), profile/sere_counts.jsonl(권호 페이지 2021·2025 편수·등재 구분).",
+ "last_verified": "2026-11-29",
+ "field_definitions": {
+  "korean_language_education": "국어교육"
+ },
+ "journals": [
+  {
+   "name": "국어교육",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "국어교육",
+   "publisher": "한국어교육학회",
+   "kci_sere_id": "000315",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003274569",
+    "journal": "국어교육",
+    "title": "AI 시대 국어과 평가 재구조화 방안 ― 교실 단위 수행평가를 중심으로 ―",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "국어교육연구",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "국어교육",
+   "publisher": "국어교육연구소",
+   "kci_sere_id": "001899",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003297141",
+    "journal": "국어교육연구",
+    "title": "초연결시대, 문학교육에서의 협력적 주도성(co-agency)과 교사의 역할",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "국어교육연구",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "국어교육",
+   "publisher": "국어교육학회(since1969)",
+   "kci_sere_id": "002038",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003259684",
+    "journal": "국어교육연구",
+    "title": "예비 교사의 쓰기에 관한 경험과 인식 탐구",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "새국어교육",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "국어교육",
+   "publisher": "한국국어교육학회",
+   "kci_sere_id": "001209",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003295343",
+    "journal": "새국어교육",
+    "title": "언어윤리 교육의 필요성과 내용 범주",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "국어교육학연구",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "국어교육",
+   "publisher": "국어교육학회",
+   "kci_sere_id": "001205",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003285918",
+    "journal": "국어교육학연구",
+    "title": "중학생의 개인차 요인이 다문서 통합 수준의 자기평가 정확도(Calibration accuracy)에 미치는 영향 — 과제 및 텍스트 난도 인식의 매개효과를 중심으로",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "청람어문교육",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "국어교육",
+   "publisher": "청람어문교육학회",
+   "kci_sere_id": "001465",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003272871",
+    "journal": "청람어문교육",
+    "title": "신동엽의 시 ｢산에 언덕에｣분석 －‘行人’의 이미지를 중심으로",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "문학교육학",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "문학교육",
+   "publisher": "한국문학교육학회",
+   "kci_sere_id": "000342",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003295780",
+    "journal": "문학교육학",
+    "title": "<면앙정가>에 내포된 신체성의 탐색과 그 교육적 가능성",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "작문연구",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "작문교육",
+   "publisher": "한국작문학회",
+   "kci_sere_id": "SER000010273",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003280153",
+    "journal": "작문연구",
+    "title": "한국어 고급 학습자의 논설문에 대한 논증 구조 주석 말뭉치 구축 연구",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "독서연구",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "독서교육",
+   "publisher": "한국독서학회",
+   "kci_sere_id": "001476",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003268101",
+    "journal": "독서연구",
+    "title": "인공지능 시대의 확장된 비판적 리터러시 평가 개발 연구",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "화법연구",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "화법교육",
+   "publisher": "한국화법학회",
+   "kci_sere_id": "002013",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003269929",
+    "journal": "화법연구",
+    "title": "고교 융합 선택과목 ‘독서 토론과 글쓰기’의 실행을 위한 ‘화법’의 정체성 탐구 - ‘독서 토론’ 사례 분석을 통하여 -",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "리터러시연구",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "리터러시",
+   "publisher": "한국 리터러시 학회",
+   "kci_sere_id": "SER000002684",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "aliases": [
+    "리터러시 연구"
+   ],
+   "kci_sample": {
+    "kci_id": "ART003296575",
+    "journal": "리터러시 연구",
+    "title": "초등학교 1학년 학생의 단어 해독 과정에서의 시선 이동 특성 분석",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국초등국어교육",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "초등국어교육",
+   "publisher": "한국초등국어교육학회",
+   "kci_sere_id": "001287",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003262940",
+    "journal": "한국초등국어교육",
+    "title": "쓰기 능력 발달 연구의 동향과 방향",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "우리말교육현장연구",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "국어교육(현장)",
+   "publisher": "우리말교육현장학회",
+   "kci_sere_id": "SER000001820",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003265710",
+    "journal": "우리말교육현장연구",
+    "title": "판소리계 소설 낭독극 대본으로 다시쓰기 활동의 교육적 의의와 수행 지침",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "고전문학과 교육",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "문학교육(고전)",
+   "publisher": "한국고전문학교육학회",
+   "kci_sere_id": "001589",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003261589",
+    "journal": "고전문학과 교육",
+    "title": "필기(筆記)의 이야기 구성 원리",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "문법 교육",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "문법교육",
+   "publisher": "한국문법교육학회",
+   "kci_sere_id": "SER000010255",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003283016",
+    "journal": "문법 교육",
+    "title": "한국어교육에서의 표준성, 표준 문법",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국어문교육",
+   "field": "korean_language_education",
+   "priority": 1,
+   "source_category": "국어교육",
+   "source_subfield": "국어교육",
+   "publisher": "한국어문교육연구소",
+   "kci_sere_id": "SER000003182",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003267548",
+    "journal": "한국어문교육",
+    "title": "2022 개정 국어과 교육과정의 ‘문학 소통’ 개념과 교과서 구현 양상 - 『공통국어1』의 단원 구성 및 활동 설계를 중심으로",
+    "year": "2025"
+   }
+  }
+ ]
+}

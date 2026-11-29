@@ -1,0 +1,742 @@
+{
+ "profile": "korean-studies-korean_literature",
+ "version": 1,
+ "description": "국문학 학술지 40종 — 한국학 6분야 141종 프로필(kci_korean_studies_journals_6fields.json)에서 이 분야만 나눈 것. 학술지를 더하려면 scripts/kci_add_journal.py 를 쓴다.",
+ "selection_policy": "KCI SERE_NM 검색(2021–2025)에서 학술지 표기가 name 또는 aliases 와 정확일치하고, 학술지 권호 페이지에서 2021–2025 논문이 실제로 확인된 학술지만 넣는다. 동명 학술지가 있어 모든 항목에 kci_sere_id 를 적는다(수집기가 sereId 를 먼저 대조).",
+ "verification_policy": "2026-11-29 실측: profile/journal_verify.jsonl(검색·표본), profile/sere_counts.jsonl(권호 페이지 2021·2025 편수·등재 구분).",
+ "last_verified": "2026-11-29",
+ "field_definitions": {
+  "korean_literature": "국문학"
+ },
+ "journals": [
+  {
+   "name": "국어국문학",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "국어국문학회",
+   "kci_sere_id": "000019",
+   "kci_grade": "우수등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003288552",
+    "journal": "국어국문학",
+    "title": "「조선민시론(朝鮮民是論)」의 저자를 찾아서",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_literature"
+  },
+  {
+   "name": "어문학",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "한국어문학회",
+   "kci_sere_id": "000112",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003289857",
+    "journal": "어문학",
+    "title": "대한제국기 산술 교재 사칙연산 단원의 문체적 특성 비교 - 『산학신편 고등』(1908)과 『算術敎科書 上卷』(1909)의 종결어미를 중심으로",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_literature"
+  },
+  {
+   "name": "한국언어문학",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "한국언어문학회",
+   "kci_sere_id": "000390",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003270309",
+    "journal": "한국언어문학",
+    "title": "『한글』 수록 자료(1936-1940)를 통해 본 평안도방언의 음운 현상",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_literature"
+  },
+  {
+   "name": "고전문학연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "고전문학",
+   "publisher": "한국고전문학회",
+   "kci_sere_id": "000294",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003295097",
+    "journal": "고전문학연구",
+    "title": "서귀본향계당본풀이에서 서사의 경합",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_literature"
+  },
+  {
+   "name": "한국시가연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "고전문학(시가)",
+   "publisher": "한국시가학회",
+   "kci_sere_id": "000454",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003234157",
+    "journal": "한국시가연구",
+    "title": "동북아 문학 중 조선시대 가사(歌辭)의 위상 - 제작 배경, 제재 및 내용, 표현상 특성을 중심으로 -",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_literature"
+  },
+  {
+   "name": "한국고전여성문학연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "고전문학",
+   "publisher": "한국고전여성문학회",
+   "kci_sere_id": "001541",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003297698",
+    "journal": "한국고전여성문학연구",
+    "title": "연적(硯滴) 서사 속 용녀(龍女)의 형상과 의미 - <김원전>, <이수문전>, <운수전>을 중심으로",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_literature"
+  },
+  {
+   "name": "고소설연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "고전문학(고소설)",
+   "publisher": "한국고소설학회",
+   "kci_sere_id": "000481",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003279571",
+    "journal": "고소설연구",
+    "title": "나주판(을사본) <구운몽>의 출판·소설사적 의의",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_literature"
+  },
+  {
+   "name": "열상고전연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "고전문학·한문학",
+   "publisher": "열상고전연구회",
+   "kci_sere_id": "001858",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003257282",
+    "journal": "열상고전연구",
+    "title": "휘보(87집)",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_literature"
+  },
+  {
+   "name": "국문학연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "고전·종합",
+   "publisher": "국문학회",
+   "kci_sere_id": "001747",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003270840",
+    "journal": "국문학연구",
+    "title": "고려 중기 원효의 문학적 형상화 -임춘, 이인로, 이규보의 작품을 중심으로-",
+    "year": "2025"
+   },
+   "origin": "동봉 47종(v4) field=korean_literature"
+  },
+  {
+   "name": "한국고전연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "고전문학",
+   "publisher": "한국고전연구학회",
+   "kci_sere_id": "001831",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "aliases": [
+    "韓國古典硏究"
+   ]
+  },
+  {
+   "name": "구비문학연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "고전문학(구비)",
+   "publisher": "한국구비문학회",
+   "kci_sere_id": "000283",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003292944",
+    "journal": "구비문학연구",
+    "title": "<차사본풀이> 속 죽음과 그 의미 탐색",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "판소리연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "고전문학(판소리)",
+   "publisher": "판소리학회",
+   "kci_sere_id": "001208",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003260159",
+    "journal": "판소리연구",
+    "title": "<심청전>의 광고 재현과 의미: LG gram 360 광고를 사례로",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국민요학",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "고전문학(민요)",
+   "publisher": "한국민요학회",
+   "kci_sere_id": "001410",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003294794",
+    "journal": "한국민요학",
+    "title": "순창군 유등면 학촌농요의 음악적 특징과 전승 양태*",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "고전과 해석",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "고전문학·한문학",
+   "publisher": "고전문학한문학연구학회",
+   "kci_sere_id": "SER000010566",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003294625",
+    "journal": "고전과 해석",
+    "title": "고전시가 2024년 연구 동향",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "현대문학의 연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "현대문학",
+   "publisher": "한국문학연구학회",
+   "kci_sere_id": "000952",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003263462",
+    "journal": "현대문학의 연구",
+    "title": "‘SF 시’의 장르적 (불)가능성에 대한 시론",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국현대문학연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "현대문학",
+   "publisher": "한국현대문학회",
+   "kci_sere_id": "001493",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003295142",
+    "journal": "한국현대문학연구",
+    "title": "국가폭력의 기억들과 접속하는 4·3 로컬리티의 재구성 - 이청준, 임철우, 한강 소설을 중심으로",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "현대소설연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "현대문학(소설)",
+   "publisher": "한국현대소설학회",
+   "kci_sere_id": "000571",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003280106",
+    "journal": "현대소설연구",
+    "title": "디지털 전환 시대 현대한국문학 연구의 동시대성 -웹소설·대중문화 콘텐츠·AI 연구 경향을 중심으로",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국시학연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "현대문학(시)",
+   "publisher": "한국시학회",
+   "kci_sere_id": "001014",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003286510",
+    "journal": "한국시학연구",
+    "title": "현대문학비평 XML 데이터 구축과 활용 방안 ― 디지털 인문학 연구를 위한 방법론 모색",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국근대문학연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "현대문학(근대)",
+   "publisher": "한국근대문학회",
+   "kci_sere_id": "001524",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003260595",
+    "journal": "한국근대문학연구",
+    "title": "1990년대 초반 ‘문예 대중화 운동’ 관련 담론에 나타난 ‘대중’ 인식",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "상허학보",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "현대문학",
+   "publisher": "상허학회",
+   "kci_sere_id": "000769",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003261945",
+    "journal": "상허학보",
+    "title": "[상허랑에서] 논문 일단 쓰는 방법",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "민족문학사연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "문학사",
+   "publisher": "민족문학사연구소",
+   "kci_sere_id": "000519",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003290699",
+    "journal": "민족문학사연구",
+    "title": "19세기 근기 노론계 한시의 일 양상: 홍석주 형제의 『영가삼이집(永嘉三怡集)』 소재 한시를 중심으로",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "현대문학이론연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "현대문학(이론)",
+   "publisher": "현대문학이론학회",
+   "kci_sere_id": "000812",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003290191",
+    "journal": "현대문학이론연구",
+    "title": "정현종 시에 나타난 창작원리로서의 해학성",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국극예술연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "현대문학(극)",
+   "publisher": "한국극예술학회",
+   "kci_sere_id": "000033",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003280275",
+    "journal": "한국극예술연구",
+    "title": "정치의 감응적 연출력— 김청강, 『영화, 그 매혹의 정치-현대적 주체성의 구성과 한국 대중영화 1919-1979』 (책과함께, 2025)",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "비평문학",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "현대문학(비평)",
+   "publisher": "한국비평문학회",
+   "kci_sere_id": "001210",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003286056",
+    "journal": "비평문학",
+    "title": "윤곤강 시의 동물 타자와 동물 반려종의 의미",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "구보학보",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "현대문학",
+   "publisher": "구보학회",
+   "kci_sere_id": "SER000003940",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003294771",
+    "journal": "구보학보",
+    "title": "귀환을 위한 알리바이-엄흥섭의 해방기 단편을 중심으로",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국문학이론과 비평",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "현대문학(이론·비평)",
+   "publisher": "한국문학이론과비평학회",
+   "kci_sere_id": "000665",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003258382",
+    "journal": "한국문학이론과 비평",
+    "title": "비유의 구조로서의 유비 연구",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국문학연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "한국문학연구소",
+   "kci_sere_id": "001857",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003292304",
+    "journal": "한국문학연구",
+    "title": "동시대 한일 커뮤니케이션 서사의 초국적 상상력: ‘대중문화, 청년, 도시’라는 범주를 중심으로",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국문학논총",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "한국문학회",
+   "kci_sere_id": "000592",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003295675",
+    "journal": "한국문학논총",
+    "title": "임술통신사 (1682) 필담집 『한사수구록(韓使手口錄)』 연구",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "국제어문",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "국제어문학회",
+   "kci_sere_id": "000774",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003285997",
+    "journal": "국제어문",
+    "title": "은폐되는 차별, 멀어지는 교육권 -흑인계 한국인 수기 김순덕, 『엄마, 나만 왜 검어요』(1965)-",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "반교어문연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "반교어문학회",
+   "kci_sere_id": "001785",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003286426",
+    "journal": "반교어문연구",
+    "title": "드라마와 내러티브의 대립과 ‘차연(差延)’으로서 영화 체험-박찬욱 영화 <아가씨>(2016), <헤어질 결심>(2022)을 중심으로-",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "우리문학연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "우리문학회",
+   "kci_sere_id": "001473",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003263982",
+    "journal": "우리문학연구",
+    "title": "『대도(大道)』(1908.12.~1912.7.)의 발간 현황 및 체재 변화와 ‘사설(부)’ 분석",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "우리어문연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "우리어문학회",
+   "kci_sere_id": "001387",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003253824",
+    "journal": "우리어문연구",
+    "title": "『쇄미록』에 나타난 소문의 형상화 양상과 장소성 연구",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "어문논집",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "민족어문학회",
+   "kci_sere_id": "000917",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003294053",
+    "journal": "어문논집",
+    "title": "광주 지역어 브랜드 네이밍을 통한언어 자산화 사례 분석",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "한국문학과 예술",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "사단법인 한국문학과예술연구소",
+   "kci_sere_id": "SER000014380",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003280148",
+    "journal": "한국문학과 예술",
+    "title": "<더 플랫폼>의 수직적 구조와 권력의 메커니즘 - 푸코의 권력이론을 중심으로",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "어문연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "한국어문교육연구회",
+   "kci_sere_id": "000452",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "aliases": [
+    "어문연구(語文硏究)"
+   ],
+   "kci_sample": {
+    "kci_id": "ART003281208",
+    "journal": "어문연구(語文硏究)",
+    "title": "韓國語 부사 ‘무려(無慮)’의 의미 · 통사 및 주관 대량 기능",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "어문연구",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "어문연구학회",
+   "kci_sere_id": "000503",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003281995",
+    "journal": "어문연구",
+    "title": "교과서 수록 현대시조의 양상과 교육적 의미 - 초중고 국어·문학 교과서에 수록된 시조를 중심으로",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "국어문학",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "국어문학회",
+   "kci_sere_id": "001819",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003271280",
+    "journal": "국어문학",
+    "title": "鄭敬惲의 사례를 통해 본 일제강점기 출판물의 검열 양상",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "어문론총",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "한국문학언어학회",
+   "kci_sere_id": "001631",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003273969",
+    "journal": "어문론총",
+    "title": "경주 방언 구술발화에 실현된 화석형 어휘 연구 - 어중자음 -g(ㄱ)-, -b(ㅸ)-, -z(ㅿ)- 개재형 어휘를 중심으로 -",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "배달말",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "배달말학회",
+   "kci_sere_id": "000768",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003289730",
+    "journal": "배달말",
+    "title": "한국어 잠시상의 해석과 표현에 관하여",
+    "year": "2025"
+   }
+  },
+  {
+   "name": "전남대 어문논총",
+   "field": "korean_literature",
+   "priority": 1,
+   "source_category": "국문학",
+   "source_subfield": "어문 종합",
+   "publisher": "한국어문학연구소",
+   "kci_sere_id": "SER000005161",
+   "kci_grade": "등재",
+   "kci_verified": true,
+   "kci_verified_at": "2026-11-29",
+   "kci_sample": {
+    "kci_id": "ART003244196",
+    "journal": "전남대 어문논총",
+    "title": "기후위기와 인공지능 시대의 종말론적 서사에 대한 시론",
+    "year": "2025"
+   }
+  }
+ ]
+}

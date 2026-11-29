@@ -4,7 +4,7 @@ description: "논문 PDF 한 편의 구조분석 노트를 만들 때 쓴다 —
 license: Apache-2.0
 metadata:
   author: custom
-  version: 0.2.1
+  version: 0.3.0
   category: academic-research
   suite: korean-humanities
   tier: portable
@@ -35,6 +35,8 @@ metadata:
 | binding | (있으면) 지식 저장소의 바인딩 문서 — 프런트매터 추가 키·태그·링크 대상·정확성 규칙 경로 |
 
 바인딩 문서가 이 스킬과 다르게 정한 것(경로·태그·추가 프런트매터)은 바인딩을 따른다. 절차·노트 형식·검사는 이 스킬이 정본이다.
+
+**바인딩이 없으면 일반 마크다운으로 쓴다**(기본값). Obsidian 같은 지식 저장소를 쓰지 않거나, 써도 구조가 사람마다 달라 이 스킬이 짐작할 수 없기 때문이다. 이때는 위키링크 `[[…]]`·임베드 `![[…]]`를 쓰지 않고, `## 기존 위키와의 연결` 절을 두지 않으며, 다른 연구는 링크 대신 서지(저자·연도·제목)로 적는다. 검사는 `page … --plain`으로 한다(§5). 저장소에 맞춘 링크·절은 바인딩이 그것을 정했을 때만 쓴다.
 
 ## 2. 읽기 — 전수
 
@@ -67,7 +69,7 @@ metadata:
 
 ## 4. 노트
 
-형식은 [references/page-format.md](references/page-format.md)가 정본이다 — 프런트매터, 절 11개의 순서와 제목, 각 절에 넣을 것.
+형식은 [references/page-format.md](references/page-format.md)가 정본이다 — 프런트매터, 절 11개(바인딩이 없으면 10개)의 순서와 제목, 각 절에 넣을 것.
 
 **정확성 규칙**(바인딩이 별도 규칙 문서를 주면 그것도 읽는다):
 - 소스에 적힌 것만 쓴다. 검증 안 된 것은 쓰지 않는다. 모르면 빈칸으로 둔다.
@@ -87,12 +89,13 @@ metadata:
 
 ```
 python scripts/check_structure.py tree <tree.json> --text <text.md>
-python scripts/check_structure.py page <out.md> --text <text.md> --tree <tree.json>
+python scripts/check_structure.py page <out.md> --text <text.md> --tree <tree.json> --plain   # 바인딩 없음(기본)
+python scripts/check_structure.py page <out.md> --text <text.md> --tree <tree.json>           # 바인딩 있음(지식 저장소)
 python scripts/check_structure.py stamp <tree.json> --text <text.md>   # 통과한 뒤 — 추출본 쪽별 해시
 ```
 
 `--tree`는 트리를 직접 만들었을 때만 준다 — 주어진 트리를 바로잡아 쓴 노트는 논증 지도 행 수가 트리 노드 수와 다른 것이 정상이다(§3).
-검사기가 보는 것: 트리 JSON 파싱·`node_id` 순서·쪽 범위(1～마지막 쪽, 시작 ≤ 끝, 하위 노드가 상위 범위 안)·형제 순서·제목이 시작 쪽(±1) 지면에 있는지(`synthetic` 사유 예외)·빈 쪽이 없는지(`uncovered` 사유 예외)·찍어 둔 쪽 해시가 지금 추출본과 같은지(`page_sha`가 있을 때) / 노트의 프런트매터 키·절 순서·논증 지도 행 수 = 트리 노드 수·원문 인용이 text에 글자 그대로 있고 적힌 쪽에 있는지·`[외부 확인: 출처]` 표지의 출처와 `[모델 보충]` 금지·본문의 직선 따옴표와 ASCII 물결표·mermaid 라벨 형식.
+검사기가 보는 것: 트리 JSON 파싱·`node_id` 순서·쪽 범위(1～마지막 쪽, 시작 ≤ 끝, 하위 노드가 상위 범위 안)·형제 순서·제목이 시작 쪽(±1) 지면에 있는지(`synthetic` 사유 예외)·빈 쪽이 없는지(`uncovered` 사유 예외)·찍어 둔 쪽 해시가 지금 추출본과 같은지(`page_sha`가 있을 때) / 노트의 프런트매터 키·절 순서(`기존 위키와의 연결`은 선택 — `--plain`이면 그 절과 위키링크·임베드가 오류)·논증 지도 행 수 = 트리 노드 수·원문 인용이 text에 글자 그대로 있고 적힌 쪽에 있는지·`[외부 확인: 출처]` 표지의 출처와 `[모델 보충]` 금지·본문의 직선 따옴표와 ASCII 물결표·mermaid 라벨 형식.
 검사기가 못 보는 것(스스로 확인 — §4 재대조): 핵심 주장·논증상 기능이 본문과 맞는지, 결론의 지탱 구조가 항목마다 받치는 절을 대는지, 결론의 빈틈이 텍스트로 뒷받침되는지, 열거가 빠짐없는지.
 오류가 0이 될 때까지 고친다. 인용을 text에서 못 찾으면 지운다 — 고쳐 쓰지 않는다.
 

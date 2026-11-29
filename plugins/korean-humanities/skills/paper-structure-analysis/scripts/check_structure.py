@@ -2,7 +2,7 @@
 """구조분석 트리 JSON과 노트를 검사한다(paper-structure-analysis §5).
 
     python check_structure.py tree <tree.json> --text <text.md>
-    python check_structure.py page <note.md> --text <text.md> [--tree <tree.json>]
+    python check_structure.py page <note.md> --text <text.md> [--tree <tree.json>] [--plain]
     python check_structure.py stamp <tree.json> --text <text.md>   # 트리에 추출본 쪽별 해시를 찍는다(파일을 고쳐 씀)
 
 오류가 있으면 한 줄씩 찍고 종료 코드 1, 없으면 「오류 0」과 종료 코드 0. 표준 라이브러리 밖으로는
@@ -22,6 +22,9 @@ import regex
 REQUIRED_KEYS = ("title", "description", "source_path", "structure_tree", "structure_generator", "sources", "created")
 SECTIONS = ("서지 정보", "한눈에 보는 논증", "논증 지도", "논증 흐름도", "근거의 구성",
             "결론의 지탱 구조와 빈틈", "학술 대화", "기존 위키와의 연결", "원문 인용", "검증 메타데이터")
+# 지식 저장소(binding)가 있을 때만 쓰는 절 — 없어도 오류가 아니고, --plain 이면 있으면 오류다(2026-11-29).
+VAULT_SECTIONS = ("기존 위키와의 연결",)
+WIKILINK = re.compile(r"!?\[\[[^\]\n]+\]\]")
 PAGE_MARK = re.compile(r"<!--\s*page\s+(\d+)\s*-->")
 QUOTE_PAGE = re.compile(r"\(PDF p\.(\d+)\)\s*$")
 HANGUL = regex.compile(r"\p{Hangul}")
@@ -245,7 +248,8 @@ def sections(body):
     return {k: "\n".join(v) for k, v in out.items()}
 
 
-def check_page(page_path, text, tree_path=None):
+def check_page(page_path, text, tree_path=None, plain=False):
+    """plain=True: 지식 저장소 없이 쓰는 일반 마크다운 노트 — 위키링크·임베드·저장소 절을 오류로 낸다."""
     errs = []
     page = read(page_path)
     fm, body = split_frontmatter(page)
@@ -257,12 +261,17 @@ def check_page(page_path, text, tree_path=None):
     if not re.search(r"^# \S", body, re.M):
         errs.append("# 제목 줄이 없음")
     found = [line[3:].strip() for line in body.splitlines() if line.startswith("## ")]
-    missing = [s for s in SECTIONS if s not in found]
+    missing = [s for s in SECTIONS if s not in found and s not in VAULT_SECTIONS]
     errs += [f"절 없음: ## {s}" for s in missing]
     if not missing:
         order = [s for s in found if s in SECTIONS]
-        if order != list(SECTIONS):
+        expected = [s for s in SECTIONS if s not in VAULT_SECTIONS or s in found]
+        if order != expected:
             errs.append(f"절 순서가 다름: {order}")
+    if plain:
+        errs += [f"일반 마크다운(--plain)에 지식 저장소 절이 있음: ## {s}" for s in VAULT_SECTIONS if s in found]
+        for m in WIKILINK.finditer(strip_code(body)):
+            errs.append(f"일반 마크다운(--plain)에 위키링크·임베드가 있음 — 다른 뷰어에서 깨진다: {m.group(0)[:40]}")
     sec = sections(body)
 
     if tree_path:
@@ -340,6 +349,7 @@ def main(argv=None):
     p.add_argument("page")
     p.add_argument("--text", required=True)
     p.add_argument("--tree")
+    p.add_argument("--plain", action="store_true", help="지식 저장소 없이 쓰는 일반 마크다운 노트(binding 없음)")
     s = sub.add_parser("stamp", help="트리에 추출본 쪽별 해시를 찍는다")
     s.add_argument("tree")
     s.add_argument("--text", required=True)
@@ -355,7 +365,7 @@ def main(argv=None):
     if a.cmd == "tree":
         errs = check_tree(a.tree, text)[0]
     else:
-        errs = check_page(a.page, text, a.tree)
+        errs = check_page(a.page, text, a.tree, plain=a.plain)
     for e in errs:
         print(f"오류: {e}")
     print(f"오류 {len(errs)}")

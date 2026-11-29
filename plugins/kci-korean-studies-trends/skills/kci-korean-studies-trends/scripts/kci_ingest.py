@@ -40,10 +40,13 @@ import sys
 # CJK Text Contract E3: Windows cp949 콘솔에서 한글 출력이 UnicodeEncodeError로 죽는 것 차단
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
-        _s.reconfigure(encoding="utf-8", errors="replace")
+        # line_buffering: 화면 대신 파일·파이프로 보내도 진행 줄이 쌓이지 않고 바로 나간다
+        _s.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
 
 import time
 import unicodedata
+import http.client
+import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
@@ -145,6 +148,23 @@ class IngestResult:
     error: Optional[str] = None
 
 
+class ConsoleFormatter(logging.Formatter):
+    """화면에는 오류를 한 줄로만 — 전체 Traceback 은 로그 파일(kci_ingest.log)에만 남긴다.
+    논문 한 편의 오류는 수집을 멈추지 않는데, 화면의 Traceback 은 수강생에게 멈춘 것처럼 보인다."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        r = logging.makeLogRecord(record.__dict__)
+        if r.exc_info and r.exc_info[1] is not None:
+            r.msg = f"{r.getMessage()} — {type(r.exc_info[1]).__name__}: {r.exc_info[1]} (자세한 내용은 로그 파일)"
+            r.args = None
+        r.exc_info = r.exc_text = r.stack_info = None
+        return super().format(r)
+
+
+# 다시 시도할 만한 네트워크 오류. HTTPError·URLError 는 OSError 의 하위, IncompleteRead 등은 HTTPException 이다.
+NETWORK_ERRORS = (OSError, http.client.HTTPException)
+
+
 class HTTPClient:
     def __init__(self, sleep_seconds: float, respect_robots: bool = True) -> None:
         self.sleep_seconds = sleep_seconds
@@ -194,29 +214,45 @@ class HTTPClient:
         if not rp.can_fetch(USER_AGENT, url):
             raise PermissionError(f"robots.txt disallow: {url}")
 
+    # 일시 오류는 쉬었다가 다시 시도한다(2026-11-29: 17종 수집이 셋째 학술지 목록 요청 하나의 오류로 통째 끝났다).
+    RETRY_WAITS = (5.0, 15.0, 30.0)
+
+    @staticmethod
+    def _transient(e: Exception) -> bool:
+        if isinstance(e, urllib.error.HTTPError):
+            return e.code == 429 or e.code >= 500
+        return isinstance(e, NETWORK_ERRORS)
+
+    def _open(self, req: urllib.request.Request) -> str:
+        for attempt in range(len(self.RETRY_WAITS) + 1):
+            self._wait()
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    raw = resp.read()
+                    charset = resp.headers.get_content_charset() or "utf-8"
+                return raw.decode(charset, errors="replace")
+            except Exception as e:  # noqa: BLE001 — 일시 오류만 다시 시도하고 나머지는 그대로 올린다
+                if not self._transient(e) or attempt == len(self.RETRY_WAITS):
+                    raise
+                wait = self.RETRY_WAITS[attempt]
+                print(f"      요청 오류({e}) — {wait:.0f}초 쉬고 다시 시도합니다 ({attempt + 1}/{len(self.RETRY_WAITS)})",
+                      flush=True)
+                time.sleep(wait)
+            finally:
+                self._last_request = time.monotonic()
+        raise AssertionError("unreachable")
+
     def get(self, url: str, referer: Optional[str] = None) -> str:
         self._check_robots(url)
-        self._wait()
-        req = urllib.request.Request(url, headers=self._headers(referer))
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            raw = resp.read()
-            charset = resp.headers.get_content_charset() or "utf-8"
-        self._last_request = time.monotonic()
-        return raw.decode(charset, errors="replace")
+        return self._open(urllib.request.Request(url, headers=self._headers(referer)))
 
     def post(self, url: str, data: dict[str, str], referer: Optional[str] = None) -> str:
         self._check_robots(url)
-        self._wait()
         encoded = urllib.parse.urlencode(data).encode("utf-8")
         headers = self._headers(referer)
         headers["Content-Type"] = "application/x-www-form-urlencoded; charset=UTF-8"
         headers["X-Requested-With"] = "XMLHttpRequest"
-        req = urllib.request.Request(url, data=encoded, headers=headers)
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            raw = resp.read()
-            charset = resp.headers.get_content_charset() or "utf-8"
-        self._last_request = time.monotonic()
-        return raw.decode(charset, errors="replace")
+        return self._open(urllib.request.Request(url, data=encoded, headers=headers))
 
     def get_bytes(self, url: str, referer: Optional[str] = None) -> tuple[bytes, str]:
         self._check_robots(url)
@@ -595,12 +631,14 @@ def load_journal_profile(
         raise ValueError(f"journal profile에 journals 배열이 없음: {path}")
 
     out: list[dict[str, object]] = []
-    seen: set[str] = set()
+    # 중복 판정은 (이름, sereId) — 이름만 보면 발행기관이 다른 동명 학술지(어문연구 둘 등)가 말없이 빠진다
+    seen: set[tuple[str, str]] = set()
     for item in journals:
         if not isinstance(item, dict):
             continue
         name = clean_text(str(item.get("name") or ""))
-        if not name or name in seen:
+        key = (name, sere_id_key(item.get("kci_sere_id")))
+        if not name or key in seen:
             continue
         priority_raw = item.get("priority", 999)
         try:
@@ -613,8 +651,53 @@ def load_journal_profile(
         if fields and field_name not in fields:
             continue
         out.append({**item, "name": name, "priority": priority, "field": field_name})
-        seen.add(name)
+        seen.add(key)
     return out
+
+
+BUILTIN_FIELD_LABELS = {
+    "hanmun": "한문학", "hanmun_education": "한문교육", "korean_literature": "국문학", "korean_language": "국어학",
+    "korean_history": "한국사", "history_education": "역사교육", "korean_studies": "한국학 종합",
+    "korean_language_education": "국어교육",
+}
+
+
+def profile_field_definitions(path: Path) -> dict[str, str]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    defs = data.get("field_definitions") if isinstance(data, dict) else None
+    return {str(k): str(v) for k, v in defs.items()} if isinstance(defs, dict) else {}
+
+
+def resolve_field_keys(values: Optional[list[str]], path: Path) -> Optional[set[str]]:
+    """분야 필터 값(키 또는 이름, 쉼표 구분 가능) → 프로파일 field 키. 프로파일에 없는 분야면 있는 분야를 알려 주고 멈춘다.
+
+    종전에는 틀린 분야를 주면 학술지 0종으로 조용히 끝났다.
+    """
+    if not values:
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    journals = data.get("journals") if isinstance(data, dict) else None
+    present = {clean_text(str(j.get("field") or "")) for j in (journals or []) if isinstance(j, dict)} - {""}
+    defs = {**BUILTIN_FIELD_LABELS, **profile_field_definitions(path)}
+    by_label = {clean_text(v): k for k, v in defs.items()}
+    out: set[str] = set()
+    for value in values:
+        for part in (clean_text(p) for p in str(value).split(",")):
+            if not part:
+                continue
+            key = part if part in present else by_label.get(part, part)
+            if key not in present:
+                have = ", ".join(f"{defs.get(k, k)}({k})" for k in sorted(present))
+                raise ValueError(f"분야 '{part}'가 프로파일에 없습니다. 있는 분야: {have}")
+            out.add(key)
+    return out
+
+
+def parse_sere_title(page: str) -> str:
+    """학술지 페이지(poSereArtiList.kci?sereId=…)의 학술지 이름 — 등재 구분 표지 뒤 첫 <strong>."""
+    grade = re.search(r'class="s-state-type-ico[^"]*">', page)
+    m = re.search(r"<strong>([^<]+?)(?:&nbsp;|<)", page[grade.end():] if grade else page)
+    return clean_text(m.group(1)) if m else ""
 
 
 def journal_match_key(value: str) -> str:
@@ -704,9 +787,89 @@ def search_kci_journal(
                 article.journal_profile = profile_item
             collected.append(article)
             seen.add(article.kci_id)
-            if len(collected) >= per_journal_max:
+            if per_journal_max and len(collected) >= per_journal_max:
                 return collected
     return collected
+
+
+SERE_PAGE_URL = f"{KCI_BASE}/kciportal/po/search/poSereArtiList.kci"
+_SERE_ISSUE_RE = re.compile(r"fncList\('(\d{4})','(VOL\d+)'\)")
+_ISSUE_ROW_RE = re.compile(r"<tr\b[^>]*>(.*?)</tr>", re.S | re.I)
+_ISSUE_TITLE_RE = re.compile(r"artiId=(ART\d+)\"[^>]*>(.*?)</a>", re.S)
+_ISSUE_AUTHOR_RE = re.compile(r"cretId=[^\"]*\"[^>]*>(.*?)</a>", re.S)
+_TD_RE = re.compile(r"<td\b[^>]*>(.*?)</td>", re.S | re.I)
+
+
+def parse_sere_issues(page: str) -> list[tuple[str, str]]:
+    """학술지 페이지의 권호 목록 → [(연도, volIsseId)] (페이지 순서, 중복 제거)."""
+    out: list[tuple[str, str]] = []
+    for year, vol in _SERE_ISSUE_RE.findall(page):
+        if (year, vol) not in out:
+            out.append((year, vol))
+    return out
+
+
+def parse_issue_articles(page: str, year: str, sere_id: str, journal: str, publisher: str) -> list[KCIArticle]:
+    """권호 페이지 논문 목록 표 → 논문 stub. 제목 링크와 피인용 링크가 같은 artiId 라 행 단위로 한 편만 센다."""
+    articles: list[KCIArticle] = []
+    seen: set[str] = set()
+    for row in _ISSUE_ROW_RE.findall(page):
+        m = _ISSUE_TITLE_RE.search(row)
+        if not m or m.group(1) in seen:
+            continue
+        kci_id = m.group(1)
+        tds = _TD_RE.findall(row)
+        pages = clean_text(tds[3]).replace("~", "-") if len(tds) >= 4 else ""
+        articles.append(normalize_article(KCIArticle(
+            kci_id=kci_id,
+            url=canonical_article_url(kci_id),
+            title=clean_text(m.group(2)),
+            authors=[a for a in (clean_text(x) for x in _ISSUE_AUTHOR_RE.findall(row)) if a],
+            year=year,
+            journal=journal,
+            pages=pages,
+            publisher=publisher,
+            sere_id=sere_id,
+        )))
+        seen.add(kci_id)
+    return articles
+
+
+def list_sere_articles(
+    client: HTTPClient,
+    sere_id: str,
+    per_journal_max: int,
+    since: Optional[int],
+    until: Optional[int] = None,
+    profile_item: Optional[dict[str, object]] = None,
+) -> list[KCIArticle]:
+    """학술지 권호 페이지에서 연도 범위의 논문 목록을 받는다.
+
+    SERE_NM 검색은 부분일치에 300건 상한이라, 이름이 짧은 학술지(한글·한국문화 등)는 다른 학술지
+    논문에 밀려 덜 잡힌다(2025 실측: 한글 검색 8 / 권호 33). 권호 페이지는 그 학술지 것만 보여 준다.
+    """
+    item = profile_item or {}
+    journal = str(item.get("name") or "")
+    publisher = str(item.get("publisher") or "")
+    page = client.get(f"{SERE_PAGE_URL}?sereId={sere_id}", referer=KCI_SEARCH_URL)
+    out: list[KCIArticle] = []
+    seen: set[str] = set()
+    for year, vol in parse_sere_issues(page):
+        if since and int(year) < since:
+            continue
+        if until and int(year) > until:
+            continue
+        issue_page = client.get(f"{SERE_PAGE_URL}?sereId={sere_id}&volIsseId={vol}", referer=KCI_SEARCH_URL)
+        for article in parse_issue_articles(issue_page, year, sere_id, journal, publisher):
+            if article.kci_id in seen:
+                continue
+            if profile_item:
+                article.journal_profile = profile_item
+            out.append(article)
+            seen.add(article.kci_id)
+            if per_journal_max and len(out) >= per_journal_max:
+                return out
+    return out
 
 
 def parse_priority_filter(values: Optional[list[str]]) -> Optional[set[int]]:
@@ -741,8 +904,29 @@ def load_seen(queue_dir: Path) -> set[str]:
 CORPUS_SEEN_NAME = "kci-corpus-seen.jsonl"
 
 
-def load_corpus_seen(queue_dir: Path) -> set[str]:
+def _ids_in_corpus(corpus_out: Path) -> set[str]:
+    out: set[str] = set()
+    if not corpus_out.exists():
+        return out
+    with corpus_out.open("r", encoding="utf-8") as f:
+        for line in f:
+            try:
+                data = json.loads(line)
+            except json.JSONDecodeError:
+                continue  # 끊길 때 반쯤 쓰인 마지막 줄 — 그 논문은 다시 받는다
+            for key in ("kci_id", "url"):
+                if data.get(key):
+                    out.add(data[key])
+    return out
+
+
+def load_corpus_seen(queue_dir: Path, corpus_out: Optional[Path] = None) -> set[str]:
     """코퍼스에 이미 적재한 논문 집합.
+
+    `corpus_out` 을 주면 **그 파일에 실제로 있는 행**이 기준이다(2026-11-29). 큐 폴더 기록만 보면
+    체크포인트가 코퍼스 파일과 따로 놀아, 코퍼스를 지우고 다시 받거나 새 이름으로 받을 때
+    다른 파일에 받은 논문을 「이미 받았다」로 건너뛰어 그 파일에서 말없이 빠졌다
+    (`tests/test_kci_corpus_checkpoint_per_file.py`). 행을 쓴 뒤에만 기록하던 성질은 같다 — 행이 곧 기록이다.
 
     노트 생성 체크포인트(`kci-seen.jsonl`)와 **분리한다.** 둘은 완료 조건이 다르다 —
     `--dry-run --corpus-out`은 노트를 만들지 않고 코퍼스 행만 쌓는데, 예전 판은
@@ -753,6 +937,8 @@ def load_corpus_seen(queue_dir: Path) -> set[str]:
     하나로 합치지 않는 이유: dry-run 수집 뒤 노트를 만들려고 `--dry-run` 없이 다시 돌리면,
     체크포인트가 하나뿐일 때 전부 「이미 봤다」로 건너뛰어 노트가 하나도 안 생긴다.
     """
+    if corpus_out is not None:
+        return _ids_in_corpus(corpus_out)
     path = queue_dir / CORPUS_SEEN_NAME
     if not path.exists():
         return set()
@@ -1158,22 +1344,56 @@ def build_targets(
 
     if args.journal_profile:
         priorities = parse_priority_filter(args.journal_priority)
-        fields = set(args.journal_field or []) or None
+        fields = resolve_field_keys(args.journal_field, args.journal_profile)
         journals = load_journal_profile(args.journal_profile, priorities=priorities, fields=fields)
+        only_sere = {sere_id_key(x) for x in (getattr(args, "journal_sere_id", None) or []) if sere_id_key(x)}
+        if only_sere:
+            journals = [j for j in journals if sere_id_key(j.get("kci_sere_id")) in only_sere]
+            if not journals:
+                raise ValueError(f"프로파일에 그 sereId 학술지가 없습니다: {', '.join(sorted(only_sere))}")
         query_labels.append(f"journal-profile:{args.journal_profile.name}")
-        for item in journals:
+        source = getattr(args, "journal_source", "auto")
+        # 권호 목록을 다 받은 뒤에야 첫 논문 줄이 나오므로, 그동안 학술지마다 진행을 찍는다
+        # (2026-11-29: 17종 5년 수집이 약 10분 동안 화면이 비어 수강생이 멈춘 줄 안다).
+        print(f"논문 목록을 먼저 받습니다: 학술지 {len(journals)}종", flush=True)
+        failed_journals: list[str] = []
+        for idx, item in enumerate(journals, 1):
             journal = str(item["name"])
             aliases = [str(alias) for alias in item.get("aliases", []) if str(alias).strip()]
-            targets.extend(search_kci_journal(
-                client,
-                name=journal,
-                aliases=aliases,
-                per_journal_max=args.per_journal_max,
-                scan_max=args.journal_scan_max,
-                since=args.since,
-                until=args.until,
-                profile_item=item,
-            ))
+            sere_id = str(item.get("kci_sere_id") or "").strip()
+            print(f"  ({idx}/{len(journals)}) {journal} 권호 목록 받는 중…", flush=True)
+            try:
+                if sere_id and source != "search":
+                    found = list_sere_articles(
+                        client,
+                        sere_id,
+                        per_journal_max=args.per_journal_max,
+                        since=args.since,
+                        until=args.until,
+                        profile_item=item,
+                    )
+                else:
+                    found = search_kci_journal(
+                        client,
+                        name=journal,
+                        aliases=aliases,
+                        per_journal_max=args.per_journal_max,
+                        scan_max=args.journal_scan_max,
+                        since=args.since,
+                        until=args.until,
+                        profile_item=item,
+                    )
+            except NETWORK_ERRORS as e:
+                # 다시 시도해도 안 된 학술지 하나 때문에 나머지를 버리지 않는다(목록은 실행마다 새로 받으므로 다시 보내면 다시 시도한다)
+                failed_journals.append(journal)
+                print(f"      {journal} 목록을 받지 못했습니다({e}). 이 학술지는 빼고 계속합니다.", flush=True)
+                continue
+            targets.extend(found)
+            print(f"      {len(found)}편", flush=True)
+        if failed_journals:
+            print(f"목록을 받지 못한 학술지 {len(failed_journals)}종: {', '.join(failed_journals)} — "
+                  "수집이 끝난 뒤 같은 명령을 다시 보내면 이 학술지들을 다시 시도합니다(받은 논문은 건너뜁니다).",
+                  flush=True)
 
     deduped: list[KCIArticle] = []
     ids: set[str] = set()
@@ -1202,10 +1422,15 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--journal-priority", action="append",
                         help="프로필 priority 필터. 예: --journal-priority 1 또는 1,2")
     parser.add_argument("--journal-field", action="append",
-                        help="프로필 field 필터. 예: hanmun, hanmun_education, korean_literature, korean_history, history_education")
-    parser.add_argument("--per-journal-max", type=int, default=20, help="학술지별 검색 적재 최대 건수")
+                        help="프로필 field 필터. 키(korean_language) 또는 프로필 field_definitions 의 이름(국어학) 모두 된다")
+    parser.add_argument("--journal-sere-id", action="append",
+                        help="프로필에서 이 sereId 학술지만 수집(새로 더한 학술지만 받을 때). 여러 번 지정 가능")
+    parser.add_argument("--per-journal-max", type=int, default=20, help="학술지별 적재 최대 건수. 0 = 제한 없음(연도 범위 전수)")
     parser.add_argument("--journal-scan-max", type=int, default=300,
                         help="학술지명 부분일치 결과에서 정확일치 후보를 찾기 위해 스캔할 최대 건수")
+    parser.add_argument("--journal-source", choices=["auto", "search", "issues"], default="auto",
+                        help="프로파일 학술지 논문 목록 원천. auto(기본)·issues = kci_sere_id 가 있으면 학술지 권호 페이지, "
+                             "없으면 검색. search = 언제나 SERE_NM 검색(300건 상한·부분일치)")
     parser.add_argument("--max", type=int, default=20, help="검색 적재 최대 건수")
     parser.add_argument("--year", type=int, help="발행연도 정확 필터. 예: --year 2025")
     parser.add_argument("--since", type=int, help="발행연도 하한")
@@ -1228,9 +1453,9 @@ def main(argv: Optional[list[str]] = None) -> int:
         parser.error("--url, --query, --html, --journal, --journal-profile 중 하나는 필요합니다")
     if args.max < 1:
         parser.error("--max는 1 이상이어야 합니다")
-    if args.per_journal_max < 1:
-        parser.error("--per-journal-max는 1 이상이어야 합니다")
-    if args.journal_scan_max < args.per_journal_max:
+    if args.per_journal_max < 0:
+        parser.error("--per-journal-max는 0(제한 없음) 이상이어야 합니다")
+    if args.per_journal_max and args.journal_scan_max < args.per_journal_max:
         parser.error("--journal-scan-max는 --per-journal-max 이상이어야 합니다")
     if args.year and (args.since or args.until):
         parser.error("--year는 --since 또는 --until과 함께 쓸 수 없습니다")
@@ -1241,12 +1466,15 @@ def main(argv: Optional[list[str]] = None) -> int:
         parser.error("--until은 --since 이상이어야 합니다")
 
     DEFAULT_LOGS.mkdir(parents=True, exist_ok=True)
+    fmt = "%(asctime)s %(levelname)s %(message)s"
+    console = logging.StreamHandler()
+    console.setFormatter(ConsoleFormatter(fmt))
     logging.basicConfig(
         level=getattr(logging, args.log_level.upper(), logging.INFO),
-        format="%(asctime)s %(levelname)s %(message)s",
+        format=fmt,
         handlers=[
             logging.FileHandler(DEFAULT_LOGS / "kci_ingest.log", encoding="utf-8"),
-            logging.StreamHandler(),
+            console,
         ],
     )
 
@@ -1254,10 +1482,13 @@ def main(argv: Optional[list[str]] = None) -> int:
         logging.info("100건 이상 처리: kci-seen.jsonl dedupe와 kci-pending.jsonl checkpoint로 재실행 resume")
 
     client = HTTPClient(sleep_seconds=args.sleep, respect_robots=not args.no_robots_check)
-    targets, query_label = build_targets(args, client)
+    try:
+        targets, query_label = build_targets(args, client)
+    except ValueError as e:  # 프로파일에 없는 분야·sereId — 추적 대신 한 줄로 알린다
+        parser.error(str(e))
     seen = load_seen(args.queue)
     # 코퍼스 수집은 노트 생성과 별개 체크포인트를 쓴다(load_corpus_seen 주석 참조).
-    corpus_seen = load_corpus_seen(args.queue) if args.corpus_out else set()
+    corpus_seen = load_corpus_seen(args.queue, args.corpus_out) if args.corpus_out else set()
     results: list[IngestResult] = []
 
     print("=" * 60)
@@ -1271,7 +1502,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args.download_pdf:
         print(f"pdf output: {args.pdf_output_dir}")
     if args.corpus_out:
-        print(f"corpus out: {args.corpus_out} (코퍼스 체크포인트 {len(corpus_seen)}건 복원)")
+        print(f"corpus out: {args.corpus_out} (이 파일에 이미 있는 {len({x for x in corpus_seen if not x.startswith('http')})}편은 건너뜀)")
     print("=" * 60)
 
     for idx, target in enumerate(targets, start=1):
