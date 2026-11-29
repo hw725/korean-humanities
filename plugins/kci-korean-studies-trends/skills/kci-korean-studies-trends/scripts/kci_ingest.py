@@ -146,6 +146,13 @@ class IngestResult:
     pdf_source: Optional[str] = None
     nfc_applied: bool = False
     error: Optional[str] = None
+    transient: bool = False  # 일시 오류(연결·시간 초과·429·5xx)를 다시 시도하고도 끝내 실패했다
+
+
+# 일시 오류로 끝내 실패한 논문이 이만큼 연달아 나오면 KCI 가 이 인터넷의 요청을 막고 있다고 보고 멈춘다.
+# 강의실처럼 여러 명이 같은 IP로 받으면 생길 수 있다 — 멈추지 않으면 논문마다 재시도 50초를 쓰며
+# 막힌 곳에 요청을 계속 보낸다(2026-11-29 검토). 받은 논문은 코퍼스에 있으니 다시 실행하면 이어 받는다.
+BLOCKED_AFTER = 5
 
 
 class ConsoleFormatter(logging.Formatter):
@@ -1301,6 +1308,7 @@ def process_article(
             year=article_stub.year,
             pdf_url=article_stub.pdf_url or None,
             error=str(e),
+            transient=HTTPClient._transient(e),
         )
         append_log(queue_dir, result)
         return result
@@ -1505,7 +1513,13 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"corpus out: {args.corpus_out} (이 파일에 이미 있는 {len({x for x in corpus_seen if not x.startswith('http')})}편은 건너뜀)")
     print("=" * 60)
 
+    blocked_run = 0
     for idx, target in enumerate(targets, start=1):
+        if blocked_run >= BLOCKED_AFTER:
+            print(f"\nKCI가 논문 {BLOCKED_AFTER}편을 연달아 받지 않아 여기서 멈춥니다({idx - 1}/{len(targets)}). "
+                  "여러 명이 같은 인터넷으로 받을 때 생길 수 있습니다. 10분쯤 뒤 같은 명령을 다시 보내면 "
+                  "받은 논문은 건너뛰고 이어 받습니다.", flush=True)
+            break
         print(f"[{idx}/{len(targets)}] {target.kci_id} {target.title or ''}".rstrip())
         result = process_article(
             article_stub=target,
@@ -1521,6 +1535,10 @@ def main(argv: Optional[list[str]] = None) -> int:
             corpus_seen=corpus_seen,
         )
         results.append(result)
+        if result.action == "failed" and result.transient:
+            blocked_run += 1
+        elif result.action != "skipped-dup":  # 받았거나 KCI 가 응답한 실패면 막힌 것이 아니다
+            blocked_run = 0
         if result.action == "ingested":
             print(f"  -> {result.out_path}")
             if result.pdf_action:
