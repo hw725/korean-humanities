@@ -128,6 +128,9 @@ class KCIArticle:
     nfc_applied: bool = False
     local_html: Optional[str] = None
     journal_profile: dict[str, object] = field(default_factory=dict)
+    # 받은 상세 페이지 자체가 밝힌 논문 ID·학술지 sereId(목록에서 물려받은 값이 아니다) — 받은 내용 검사의 근거
+    kci_page_arti_id: str = ""
+    kci_page_sere_id: str = ""
 
 
 @dataclass
@@ -562,6 +565,62 @@ def normalize_article(article: KCIArticle) -> KCIArticle:
     return article
 
 
+_HIDDEN_INPUT_RE = re.compile(r"<input\b[^>]*>", re.I)
+_VALUE_RE = re.compile(r"""\bvalue\s*=\s*(["'])(.*?)\1""", re.I | re.S)
+_CANONICAL_ARTI_RE = re.compile(r"""<link\b[^>]*rel=["']canonical["'][^>]*artiId=(ART\d+)""", re.I)
+_SERE_LINK_RE = re.compile(r"poSereArtiList\.kci\?sereId=(\d+)", re.I)
+
+
+def _hidden_value(page: str, name: str) -> str:
+    for tag in _HIDDEN_INPUT_RE.findall(page):
+        if re.search(rf"""\b(?:id|name)\s*=\s*["']{re.escape(name)}["']""", tag, re.I):
+            m = _VALUE_RE.search(tag)
+            if m:
+                return clean_text(m.group(2))
+    return ""
+
+
+def parse_page_identity(page: str) -> tuple[str, str, str]:
+    """상세 페이지가 스스로 밝힌 (논문 ID, 학술지 sereId, 학술지 이름). 못 찾은 칸은 빈 문자열.
+
+    ID 는 hdnArtiId(없으면 canonical 링크), sereId 는 「이 학술지 논문 검색」 링크(poSereArtiList.kci?sereId=),
+    이름은 hdnJournalNm 에서 읽는다(2026-12-01 받은 KCI 페이지 기준).
+    """
+    arti = _hidden_value(page, "hdnArtiId")
+    if not re.fullmatch(r"ART\d+", arti):
+        m = _CANONICAL_ARTI_RE.search(page)
+        arti = m.group(1) if m else ""
+    m = _SERE_LINK_RE.search(page)
+    sere = m.group(1) if m else ""
+    return arti, sere, _hidden_value(page, "hdnJournalNm")
+
+
+_CHECKS_MOD = None
+
+
+def _checks():
+    """코퍼스 행 검사 — kci_trend_analysis.py 의 corpus_row_problems 를 그대로 쓴다(분석·의미 묶기와 같은 기준)."""
+    global _CHECKS_MOD
+    if _CHECKS_MOD is None:
+        import importlib.util
+        path = Path(__file__).with_name("kci_trend_analysis.py")
+        spec = importlib.util.spec_from_file_location("kci_trend_checks", path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        _CHECKS_MOD = mod
+    return _CHECKS_MOD
+
+
+def article_problems(article: KCIArticle, since: Optional[int], until: Optional[int]) -> list[str]:
+    """받은 논문을 코퍼스에 넣을 수 없는 사유(ID 불일치·기간 밖 연도·목록과 다른 학술지). 없으면 빈 목록."""
+    return _checks().corpus_row_problems(asdict(article), since, until)
+
+
+def row_problems(row: dict, since: Optional[int], until: Optional[int]) -> list[str]:
+    return _checks().corpus_row_problems(row, since, until)
+
+
 def article_from_page(page: str, kci_id: str, url: str, stub: Optional[KCIArticle] = None) -> KCIArticle:
     ris_text = extract_element_by_id(page, "RIS")
     article = article_from_ris(kci_id, url, ris_text) if ris_text else KCIArticle(kci_id=kci_id, url=url)
@@ -578,6 +637,7 @@ def article_from_page(page: str, kci_id: str, url: str, stub: Optional[KCIArticl
     if pdf_url:
         article.pdf_source = "KCI/KOAJ" if "landing/article.kci" in page else "KCI"
 
+    article.kci_page_arti_id, article.kci_page_sere_id, _ = parse_page_identity(page)
     article = merge_article(article, stub)
     return normalize_article(article)
 
@@ -963,6 +1023,68 @@ def load_corpus_seen(queue_dir: Path, corpus_out: Optional[Path] = None) -> set[
     return out
 
 
+def load_corpus_state(
+    corpus_out: Path,
+    since: Optional[int] = None,
+    until: Optional[int] = None,
+) -> tuple[set[str], dict[str, list[str]]]:
+    """(받은 논문 집합, 다시 받을 논문 {ID: 사유}).
+
+    2026-12-01: KCI 가 ART003067664 요청에 다른 논문(2009년 구조물 학회지)의 내용을 돌려준 행이 코퍼스에 남았고,
+    같은 명령을 다시 보내도 《이미 받은 논문》으로 건너뛰어 고쳐지지 않았다. 이제 검사(kci_trend_analysis.
+    corpus_row_problems)에 걸리는 행은 받은 논문으로 치지 않고, 다시 받으면 그 행을 바꿔 쓴다.
+    """
+    seen: set[str] = set()
+    bad: dict[str, list[str]] = {}
+    urls: dict[str, set[str]] = {}
+    if not corpus_out.exists():
+        return seen, bad
+    with corpus_out.open("r", encoding="utf-8") as f:
+        for line in f:
+            try:
+                data = json.loads(line)
+            except json.JSONDecodeError:
+                continue  # 끊길 때 반쯤 쓰인 마지막 줄 — 그 논문은 다시 받는다
+            if not isinstance(data, dict):
+                continue
+            kid = data.get("kci_id")
+            if kid:
+                urls.setdefault(kid, set())
+            if data.get("url"):
+                (urls.setdefault(kid, set()) if kid else seen).add(data["url"])
+            problems = row_problems(data, since, until) if kid else []
+            if problems:
+                bad.setdefault(kid, []).extend(x for x in problems if x not in bad.get(kid, []))
+    for kid, kid_urls in urls.items():
+        if kid in bad:
+            continue
+        seen.add(kid)
+        seen |= kid_urls
+    return seen, bad
+
+
+def replace_corpus_row(corpus_out: Path, kci_id: str, record: dict) -> None:
+    """같은 kci_id 의 행을 모두 빼고 새 행 하나를 그 자리(첫 자리)에 쓴다. 임시 파일에 쓴 뒤 바꿔 끼운다."""
+    tmp = corpus_out.with_name(corpus_out.name + ".tmp")
+    placed = False
+    with corpus_out.open("r", encoding="utf-8") as src, tmp.open("w", encoding="utf-8", newline="") as dst:
+        for line in src:
+            try:
+                data = json.loads(line)
+            except json.JSONDecodeError:
+                data = None
+            if isinstance(data, dict) and data.get("kci_id") == kci_id:
+                if not placed:
+                    dst.write(json.dumps(record, ensure_ascii=False) + "\n")
+                    placed = True
+                continue
+            if line.strip():
+                dst.write(line if line.endswith("\n") else line + "\n")
+        if not placed:
+            dst.write(json.dumps(record, ensure_ascii=False) + "\n")
+    os.replace(tmp, corpus_out)
+
+
 def mark_corpus_seen(queue_dir: Path, article: KCIArticle) -> None:
     queue_dir.mkdir(parents=True, exist_ok=True)
     with (queue_dir / CORPUS_SEEN_NAME).open("a", encoding="utf-8") as f:
@@ -991,11 +1113,21 @@ def append_log(queue_dir: Path, result: IngestResult) -> None:
         f.write(json.dumps(asdict(result), ensure_ascii=False) + "\n")
 
 
-def append_corpus(corpus_out: Optional[Path], article: KCIArticle, result: IngestResult, query: Optional[str]) -> None:
+def append_corpus(
+    corpus_out: Optional[Path],
+    article: KCIArticle,
+    result: IngestResult,
+    query: Optional[str],
+    replace: bool = False,
+    since: Optional[int] = None,
+    until: Optional[int] = None,
+) -> None:
     if not corpus_out:
         return
     corpus_out.parent.mkdir(parents=True, exist_ok=True)
     record = asdict(article)
+    if since or until:
+        record.update({"collect_since": since, "collect_until": until})
     record.update({
         "collected_at": result.timestamp,
         "ingest_action": result.action,
@@ -1005,6 +1137,9 @@ def append_corpus(corpus_out: Optional[Path], article: KCIArticle, result: Inges
         "pdf_path": result.pdf_path,
         "error": result.error,
     })
+    if replace and corpus_out.exists():
+        replace_corpus_row(corpus_out, article.kci_id, record)
+        return
     with corpus_out.open("a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
@@ -1202,6 +1337,13 @@ def write_note(article: KCIArticle, inbox: Path) -> Path:
     return note_path
 
 
+class ContentMismatch(ValueError):
+    """받은 상세 페이지가 요청한 논문·목록의 학술지·수집 기간과 맞지 않는다."""
+
+
+CONTENT_RETRY_WAITS = (5.0, 15.0, 30.0)
+
+
 def process_article(
     article_stub: KCIArticle,
     client: HTTPClient,
@@ -1214,8 +1356,12 @@ def process_article(
     seen: set[str],
     query: Optional[str],
     corpus_seen: Optional[set[str]] = None,
+    since: Optional[int] = None,
+    until: Optional[int] = None,
+    corpus_replace: Optional[set[str]] = None,
 ) -> IngestResult:
     ts = dt.datetime.now().isoformat(timespec="seconds")
+    replace_row = bool(corpus_replace and article_stub.kci_id in corpus_replace)
     # 코퍼스 수집(dry-run + --corpus-out)과 노트 생성은 완료 조건이 다르므로
     # **보는 체크포인트도 다르다.** 코퍼스 수집이 노트 체크포인트를 보면, 이미 노트를 만든
     # 논문이 코퍼스에서 통째로 빠진다(코퍼스 행은 쓴 적이 없는데도).
@@ -1239,8 +1385,20 @@ def process_article(
         if article_stub.local_html:
             article = read_article_html(Path(article_stub.local_html))
             article = merge_article(article, article_stub)
+            problems = article_problems(article, since, until)
         else:
-            article = fetch_article(client, article_stub.kci_id, article_stub)
+            # 받은 페이지가 요청한 논문인지 본다. 아니면 일시 오류처럼 쉬었다가 다시 받는다(2026-12-01 ART003067664).
+            for attempt in range(len(CONTENT_RETRY_WAITS) + 1):
+                article = fetch_article(client, article_stub.kci_id, article_stub)
+                problems = article_problems(article, since, until)
+                if not problems or attempt == len(CONTENT_RETRY_WAITS):
+                    break
+                wait = CONTENT_RETRY_WAITS[attempt]
+                print(f"      받은 내용이 요청과 다릅니다({'; '.join(problems)}) — {wait:.0f}초 쉬고 다시 받습니다 "
+                      f"({attempt + 1}/{len(CONTENT_RETRY_WAITS)})", flush=True)
+                time.sleep(wait)
+        if problems:
+            raise ContentMismatch("받은 내용 검사 불일치: " + "; ".join(problems))
         pdf_action: Optional[str] = None
         pdf_path: Optional[Path] = None
         pdf_url: Optional[str] = article.pdf_url or None
@@ -1263,12 +1421,15 @@ def process_article(
                 nfc_applied=article.nfc_applied,
             )
             append_log(queue_dir, result)
-            append_corpus(corpus_out, article, result, query)
+            append_corpus(corpus_out, article, result, query, replace=replace_row, since=since, until=until)
             if corpus_out:
                 # 코퍼스 행을 쓴 뒤에만 완료로 기록한다 — 중간에 끊겨도 쓴 데까지가 완료다.
                 mark_corpus_seen(queue_dir, article)
-                corpus_seen.add(article.kci_id)
-                corpus_seen.add(article.url)
+                if corpus_seen is not None:
+                    corpus_seen.add(article.kci_id)
+                    corpus_seen.add(article.url)
+                if replace_row:
+                    corpus_replace.discard(article.kci_id)
             return result
 
         out_path = write_note(article, inbox)
@@ -1294,7 +1455,25 @@ def process_article(
             nfc_applied=article.nfc_applied,
         )
         append_log(queue_dir, result)
-        append_corpus(corpus_out, article, result, query)
+        append_corpus(corpus_out, article, result, query, replace=replace_row, since=since, until=until)
+        if replace_row:
+            corpus_replace.discard(article.kci_id)
+        return result
+    except ContentMismatch as e:
+        logging.warning("KCI 받은 내용 불일치: %s — %s", article_stub.kci_id, e)
+        result = IngestResult(
+            timestamp=ts,
+            kci_id=article_stub.kci_id,
+            title=article_stub.title,
+            url=article_stub.url,
+            action="failed",
+            query=query,
+            year=article_stub.year,
+            pdf_url=article_stub.pdf_url or None,
+            error=str(e),
+            transient=False,
+        )
+        append_log(queue_dir, result)
         return result
     except Exception as e:
         logging.exception("KCI 처리 실패: %s", article_stub.kci_id)
@@ -1365,6 +1544,8 @@ def build_targets(
         # (2026-11-29: 17종 5년 수집이 약 10분 동안 화면이 비어 수강생이 멈춘 줄 안다).
         print(f"논문 목록을 먼저 받습니다: 학술지 {len(journals)}종", flush=True)
         failed_journals: list[str] = []
+        zero_journals: list[str] = []
+        span = _checks().format_period(args.since, args.until) or "전체 기간"
         for idx, item in enumerate(journals, 1):
             journal = str(item["name"])
             aliases = [str(alias) for alias in item.get("aliases", []) if str(alias).strip()]
@@ -1397,7 +1578,15 @@ def build_targets(
                 print(f"      {journal} 목록을 받지 못했습니다({e}). 이 학술지는 빼고 계속합니다.", flush=True)
                 continue
             targets.extend(found)
-            print(f"      {len(found)}편", flush=True)
+            if found:
+                print(f"      {len(found)}편", flush=True)
+            else:
+                # 2026-12-01: 한국한시연구·漢字漢文敎育이 0편인데 아무 말 없이 지나갔다
+                zero_journals.append(journal)
+                print(f"      [경고] 0편 — {span} 권호에 논문이 없습니다. 목록의 sereId({sere_id or '없음'})가 맞는지, "
+                      "그 기간에 실제로 발행이 없었는지 KCI 에서 확인하세요.", flush=True)
+        args.zero_journals = zero_journals
+        args.failed_journals = failed_journals
         if failed_journals:
             print(f"목록을 받지 못한 학술지 {len(failed_journals)}종: {', '.join(failed_journals)} — "
                   "수집이 끝난 뒤 같은 명령을 다시 보내면 이 학술지들을 다시 시도합니다(받은 논문은 건너뜁니다).",
@@ -1496,7 +1685,12 @@ def main(argv: Optional[list[str]] = None) -> int:
         parser.error(str(e))
     seen = load_seen(args.queue)
     # 코퍼스 수집은 노트 생성과 별개 체크포인트를 쓴다(load_corpus_seen 주석 참조).
-    corpus_seen = load_corpus_seen(args.queue, args.corpus_out) if args.corpus_out else set()
+    # 검사에 걸리는 행(다른 논문 내용·기간 밖·다른 학술지)은 받은 논문으로 치지 않고 다시 받아 바꿔 쓴다.
+    if args.corpus_out:
+        corpus_seen, corpus_bad = load_corpus_state(args.corpus_out, args.since, args.until)
+    else:
+        corpus_seen, corpus_bad = set(), {}
+    corpus_replace = set(corpus_bad)
     results: list[IngestResult] = []
 
     print("=" * 60)
@@ -1511,6 +1705,10 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"pdf output: {args.pdf_output_dir}")
     if args.corpus_out:
         print(f"corpus out: {args.corpus_out} (이 파일에 이미 있는 {len({x for x in corpus_seen if not x.startswith('http')})}편은 건너뜀)")
+        if corpus_bad:
+            print(f"  이 파일에서 검사에 걸린 {len(corpus_bad)}편은 다시 받습니다:")
+            for kid, why in sorted(corpus_bad.items()):
+                print(f"    {kid} — {'; '.join(why)}")
     print("=" * 60)
 
     blocked_run = 0
@@ -1533,6 +1731,9 @@ def main(argv: Optional[list[str]] = None) -> int:
             seen=seen,
             query=query_label,
             corpus_seen=corpus_seen,
+            since=args.since,
+            until=args.until,
+            corpus_replace=corpus_replace,
         )
         results.append(result)
         if result.action == "failed" and result.transient:
@@ -1559,6 +1760,21 @@ def main(argv: Optional[list[str]] = None) -> int:
     print("\nsummary")
     for action, count in sorted(by_action.items()):
         print(f"  {action:<12} {count}")
+    failed = [r for r in results if r.action == "failed"]
+    if failed:
+        print(f"받지 못한 논문 {len(failed)}편(수집을 다시 실행하면 이 논문들을 다시 시도합니다):")
+        for r in failed:
+            print(f"  {r.kci_id} {r.title or ''} — {r.error or ''}".rstrip())
+    zero = getattr(args, "zero_journals", None) or []
+    if zero:
+        print(f"논문 목록이 0편인 학술지 {len(zero)}종: {', '.join(zero)} — KCI 권호 페이지와 목록의 sereId 를 확인하세요")
+    missed_journals = getattr(args, "failed_journals", None) or []
+    if missed_journals:
+        print(f"목록을 받지 못한 학술지 {len(missed_journals)}종: {', '.join(missed_journals)}")
+    left = sorted(corpus_replace)
+    if left:
+        print(f"검사에 걸린 채 남은 코퍼스 행 {len(left)}편: {', '.join(left)} — 이번 대상에 없거나 다시 받지 못했습니다. "
+              "분석 스크립트는 이런 행을 빼고 셉니다.")
     print(f"log: {args.queue / 'kci-pending.jsonl'}")
     return 0 if not any(r.action == "failed" for r in results) else 1
 

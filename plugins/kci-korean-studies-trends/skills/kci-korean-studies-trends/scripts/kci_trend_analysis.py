@@ -206,6 +206,163 @@ def apply_profile_overrides(
     return out
 
 
+# ── 코퍼스 행 검사 ────────────────────────────────────────────────
+# 수집기(kci_ingest.py)·의미 묶기(kci_topic_embed.py)·이 집계가 같은 판정을 쓴다.
+# 2026-12-01: KCI 가 ART003067664(동방한문학 2024) 요청에 다른 논문(2009년 구조물 학회지)의 내용을 돌려줬고
+# 수집기가 그대로 저장해, 연도 비교 표가 《2009 → 2025》가 되고 차이 열이 전부 비었다.
+_PERIOD_RE = re.compile(r"(?<!\d)((?:19|20)\d{2})(?:\s*[-–~～_]\s*((?:19|20)\d{2}))?(?!\d)")
+_ARTI_RE = re.compile(r"ART\d{9}")
+
+
+def parse_period(text: object) -> tuple[Optional[int], Optional[int]]:
+    """《2024-2025》·《corpus_2024-2025》·《2025》 → (2024, 2025)·(2025, 2025). 없으면 (None, None)."""
+    m = _PERIOD_RE.search(str(text or ""))
+    if not m:
+        return None, None
+    since = int(m.group(1))
+    until = int(m.group(2)) if m.group(2) else since
+    return (since, until) if since <= until else (until, since)
+
+
+def format_period(since: Optional[int], until: Optional[int]) -> str:
+    if since and until:
+        return str(since) if since == until else f"{since}–{until}"
+    if since:
+        return f"{since}–"
+    if until:
+        return f"–{until}"
+    return ""
+
+
+def resolve_period(
+    since: Optional[int],
+    until: Optional[int],
+    records: Iterable[dict[str, object]],
+    corpus_path: Optional[Path] = None,
+    label: str = "",
+) -> tuple[Optional[int], Optional[int], str]:
+    """분석할 기간과 그 출처. 명령 인자 → 코퍼스 행에 적힌 수집 기간 → 기간 이름(--window-label) → 코퍼스 파일 이름."""
+    if since or until:
+        return since, until, "명령 인자"
+    windows = Counter(
+        (r.get("collect_since"), r.get("collect_until")) for r in records
+        if isinstance(r, dict) and (r.get("collect_since") or r.get("collect_until"))
+    )
+    if windows:
+        (s, u), _ = windows.most_common(1)[0]
+        return (int(s) if s else None), (int(u) if u else None), "코퍼스에 적힌 수집 기간"
+    s, u = parse_period(label)
+    if s:
+        return s, u, "기간 이름(--window-label)"
+    if corpus_path is not None:
+        s, u = parse_period(Path(corpus_path).stem)
+        if s:
+            return s, u, f"코퍼스 파일 이름({Path(corpus_path).name})"
+    return None, None, ""
+
+
+def _keys(values: Iterable[object]) -> set[str]:
+    return {match_key(v) for v in values if match_key(v)}
+
+
+def journal_mismatch(record: dict[str, object]) -> Optional[str]:
+    """행의 학술지가 그 행을 받은 목록 학술지(journal_profile)와 다르면 그 사유.
+
+    받은 상세 페이지의 sereId(kci_page_sere_id)가 있으면 그것으로 견준다. 없는 옛 행은 이름이나
+    발행기관 가운데 하나라도 맞으면 같은 학술지로 본다 — 목록 이름(한문학보)과 KCI 표기(漢文學報)는 달라도
+    발행기관은 같다. 둘 다 다를 때만 다른 학술지다. 목록에서 받지 않은 행(검색 수집)은 보지 않는다.
+    행의 sere_id 는 목록 단계 값을 물려받은 것이라 증거가 되지 못한다.
+    """
+    prof = record.get("journal_profile")
+    if not isinstance(prof, dict) or not prof:
+        return None
+    name = clean_text(prof.get("name") or prof.get("workbook_title"))
+    want_sere = sere_id_key(prof.get("kci_sere_id"))
+    page_sere = sere_id_key(record.get("kci_page_sere_id"))
+    if want_sere and page_sere:
+        if want_sere == page_sere:
+            return None
+        return f"받은 논문의 학술지(sereId {page_sere})가 목록 학술지({name}, sereId {want_sere})와 다르다"
+    got = match_key(record.get("journal"))
+    aliases = prof.get("aliases") if isinstance(prof.get("aliases"), list) else []
+    if not got or got in _keys([prof.get("name"), prof.get("workbook_title"), *aliases]):
+        return None
+    pub_aliases = prof.get("publisher_aliases") or []
+    if isinstance(pub_aliases, str):
+        pub_aliases = [pub_aliases]
+    pubs = _keys([prof.get("publisher"), *pub_aliases])
+    got_pub = match_key(record.get("publisher"))
+    if not pubs or not got_pub or any(p in got_pub or got_pub in p for p in pubs):
+        return None
+    return f"받은 논문의 학술지(《{clean_text(record.get('journal'))}》)가 목록 학술지({name})와 다르다"
+
+
+def corpus_row_problems(record: dict[str, object], since: Optional[int], until: Optional[int]) -> list[str]:
+    """이 행을 코퍼스의 논문으로 칠 수 없는 사유들(없으면 빈 목록)."""
+    problems: list[str] = []
+    kid = clean_text(record.get("kci_id"))
+    page_id = clean_text(record.get("kci_page_arti_id"))
+    if kid and page_id and page_id != kid:
+        problems.append(f"받은 페이지의 논문 ID({page_id})가 요청한 ID({kid})와 다르다")
+    url_id = _ARTI_RE.search(str(record.get("url") or ""))
+    if kid and url_id and url_id.group(0) != kid:
+        problems.append(f"주소의 논문 ID({url_id.group(0)})가 행의 ID({kid})와 다르다")
+    year = clean_text(record.get("year"))
+    if re.fullmatch(r"\d{4}", year) and ((since and int(year) < since) or (until and int(year) > until)):
+        problems.append(f"연도({year})가 기간({format_period(since, until)}) 밖")
+    mismatch = journal_mismatch(record)
+    if mismatch:
+        problems.append(mismatch)
+    return problems
+
+
+def exclude_invalid_rows(
+    records: list[dict[str, object]],
+    since: Optional[int],
+    until: Optional[int],
+) -> tuple[list[dict[str, object]], list[tuple[dict[str, object], list[str]]]]:
+    kept: list[dict[str, object]] = []
+    excluded: list[tuple[dict[str, object], list[str]]] = []
+    for record in records:
+        problems = corpus_row_problems(record, since, until)
+        if problems:
+            excluded.append((record, problems))
+        else:
+            kept.append(record)
+    return kept, excluded
+
+
+def describe_excluded(excluded: list[tuple[dict[str, object], list[str]]], limit: int = 10) -> str:
+    """《기간 밖이거나 … 1편을 뺐다: ART…(사유)》 — 보고서 한 줄."""
+    parts = [f"{clean_text(r.get('kci_id'))}({'; '.join(p)})" for r, p in excluded[:limit]]
+    more = f" 외 {len(excluded) - limit}편" if len(excluded) > limit else ""
+    return (f"기간 밖이거나 받은 내용이 목록의 학술지와 다른 행 {len(excluded)}편을 뺐다: "
+            + ", ".join(parts) + more + " — 수집 명령을 다시 보내면 이런 행을 다시 받아 바로잡는다")
+
+
+def missing_profile_journals(records: list[dict[str, object]], profile: list[dict[str, object]]) -> list[str]:
+    """목록 학술지 가운데 코퍼스에 한 편도 없는 것. sereId 로 견주고, sereId 가 없는 목록 항목만 이름으로 견준다.
+
+    2026-12-01: 이름으로 견줘서 漢文學報·대동한문학(大東漢文學)처럼 KCI 표기가 목록 이름과 다른 학술지 4종을
+    《잡히지 않았다》고 잘못 적었다.
+    """
+    have_sere: set[str] = set()
+    have_names: set[str] = set()
+    for r in records:
+        for value in (r.get("kci_page_sere_id"), r.get("sere_id"), profile_value(r, "kci_sere_id")):
+            if sere_id_key(value):
+                have_sere.add(sere_id_key(value))
+        have_names |= _keys([r.get("journal"), record_workbook_title(r)])
+    out: list[str] = []
+    for item in profile:
+        title = clean_text(item.get("workbook_title") or item.get("name"))
+        sere = sere_id_key(item.get("kci_sere_id"))
+        present = (sere in have_sere) if sere else bool(profile_alias_keys(item) & have_names)
+        if title and not present:
+            out.append(title)
+    return out
+
+
 def dedupe_records(records: Iterable[dict[str, object]]) -> list[dict[str, object]]:
     seen: set[str] = set()
     out: list[dict[str, object]] = []
@@ -505,6 +662,8 @@ def build_outputs(
     papers_per_topic: int,
     min_topic_count: int,
     selected_fields: Optional[set[str]],
+    period_label: str = "",
+    excluded: Optional[list[tuple[dict[str, object], list[str]]]] = None,
 ) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     report_path.parent.mkdir(parents=True, exist_ok=True)
@@ -514,8 +673,7 @@ def build_outputs(
     subfield_counts = Counter((record_category(r), record_subfield(r)) for r in records)
     journal_counts = Counter(record_workbook_title(r) for r in records)
 
-    profile_titles = [clean_text(j.get("workbook_title") or j.get("name")) for j in profile]
-    missing_titles = [title for title in profile_titles if title and title not in journal_counts]
+    missing_titles = missing_profile_journals(records, profile)
 
     term_counts: Counter[tuple[str, str]] = Counter()
     field_term_counts: dict[str, Counter[str]] = defaultdict(Counter)
@@ -631,6 +789,10 @@ def build_outputs(
         },
         "topic_groups": topic_groups,
         "missing_profile_journals": missing_titles,
+        "period": period_label or None,
+        "excluded_rows": [
+            {"kci_id": clean_text(r.get("kci_id")), "reasons": reasons} for r, reasons in (excluded or [])
+        ],
     }
     (out_dir / f"kci_{window_label}_topic_clusters.json").write_text(
         json.dumps(topic_json, ensure_ascii=False, indent=2) + "\n",
@@ -654,6 +816,8 @@ def build_outputs(
             top_n_terms=top_n_terms,
             profile_count=len(profile),
             selected_fields=selected_fields,
+            period_label=period_label,
+            excluded=excluded or [],
         ),
         encoding="utf-8",
     )
@@ -682,6 +846,8 @@ def render_report(
     top_n_terms: int,
     profile_count: int,
     selected_fields: Optional[set[str]],
+    period_label: str = "",
+    excluded: Optional[list[tuple[dict[str, object], list[str]]]] = None,
 ) -> str:
     title_year = str(year) if year else window_label
     scope_label = "한국학"
@@ -703,6 +869,12 @@ def render_report(
         "",
         "- 이 보고서는 대상 기간의 논문을 한 덩어리로 센 분포다. 연도별 변화(동향)는 보여 주지 않는다",
         f"- 대상 논문 수: {len(records)}",
+    ]
+    if period_label:
+        lines.append(f"- 대상 기간: {period_label}")
+    if excluded:
+        lines.append(f"- {describe_excluded(excluded)}")
+    lines += [
         f"- 대상 학술지: 엑셀 기반 KCI 프로필 {profile_count}종",
         "- 근거 자료: KCI 서지정보, 초록, 키워드",
         "- 본문 PDF 확인 전이므로 개별 논문 내용 판단은 초록 기준(abstract-only)으로 제한 — 초록은 검증 layer가 아니며 wiki 근거로 인용하지 않는다",
@@ -763,7 +935,11 @@ def render_report(
 
     if missing_titles:
         lines.extend(["", "## 0건 또는 미수집 후보", ""])
-        lines.append("아래 학술지는 이번 코퍼스에 2025년 논문이 잡히지 않았습니다. 실제 0건인지 KCI 검색 제한인지 별도 확인이 필요합니다.")
+        span = period_label or window_label
+        lines.append(
+            f"아래 학술지는 이번 코퍼스에 {span} 논문이 한 편도 없습니다(학술지 sereId 로 대조). "
+            "실제 0건인지 KCI 목록·수집 문제인지 별도 확인이 필요합니다 — 수집 로그의 《목록 0편》 경고와 견주어 보세요."
+        )
         for title in missing_titles:
             lines.append(f"- {title}")
 
@@ -788,6 +964,8 @@ def main() -> int:
     parser.add_argument("--field", action="append",
                         help="분석 field 필터. 키(korean_language) 또는 프로필 field_definitions 의 이름(국어학). 여러 번 지정 가능")
     parser.add_argument("--window-label", default="")
+    parser.add_argument("--since", type=int, help="대상 기간 첫 해. 없으면 코퍼스·--window-label·파일 이름(corpus_2024-2025)에서 읽는다")
+    parser.add_argument("--until", type=int, help="대상 기간 끝 해")
     parser.add_argument("--top-n-terms", type=int, default=20)
     parser.add_argument("--representative-per-field", type=int, default=0,
                         help="field별 대표 논문 후보 수. 0이면 전체 보고서 10개, 전공별 보고서 30개")
@@ -812,6 +990,14 @@ def main() -> int:
     records = apply_profile_overrides(records, profile)
     if args.year:
         records = [record for record in records if clean_text(record.get("year")) == str(args.year)]
+        since, until, period_source = args.year, args.year, "--year"
+    else:
+        since, until, period_source = resolve_period(args.since, args.until, records, args.corpus, args.window_label)
+    # 기간 밖 연도·목록 학술지와 다른 행(2026-12-01 ART003067664 처럼 다른 논문 내용이 저장된 행)은 빼고 센다
+    records, excluded = exclude_invalid_rows(records, since, until)
+    period_label = format_period(since, until)
+    if excluded:
+        print(f"[알림] {describe_excluded(excluded)}", file=sys.stderr)
     by_label = {clean_text(v): key for key, v in FIELD_LABELS.items()}
     selected_fields = {by_label.get(clean_text(f), clean_text(f)) for f in (args.field or [])} or None
     if selected_fields:
@@ -841,10 +1027,15 @@ def main() -> int:
         papers_per_topic=papers_per_topic,
         min_topic_count=args.min_topic_count,
         selected_fields=selected_fields,
+        period_label=period_label,
+        excluded=excluded,
     )
     print(json.dumps({
         "corpus": str(args.corpus),
         "records": len(records),
+        "period": period_label or None,
+        "period_source": period_source or None,
+        "excluded_rows": len(excluded),
         "out_dir": str(args.out_dir),
         "report": str(args.report),
         "citation_cutoff_year": citation_cutoff,

@@ -64,6 +64,27 @@ def read_corpus(path: Path) -> list[dict]:
     return rows
 
 
+_CHECKS = None
+
+
+def _checks():
+    """행 검사는 kci_trend_analysis.py 와 같은 판정을 쓴다(수집기 kci_ingest.py 도 같은 기준)."""
+    global _CHECKS
+    if _CHECKS is None:
+        _CHECKS = _load_terms_module()
+    return _CHECKS
+
+
+def resolve_period(since, until, rows, corpus_path=None):
+    return _checks().resolve_period(since, until, rows, corpus_path)
+
+
+def exclude_invalid_rows(rows: list[dict], since, until):
+    """기간 밖 연도·목록 학술지와 다른 행을 뺀다. 2026-12-01: 동방한문학 논문 자리에 2009년 다른 학회지 논문이
+    저장된 한 편 때문에 비중 표가 《2009 → 2025》가 되고 차이 열이 전부 비었다."""
+    return _checks().exclude_invalid_rows(rows, since, until)
+
+
 def paper_text(r: dict) -> str:
     kw = r.get("keywords") or []
     parts = [r.get("title") or "", " · ".join(kw) if isinstance(kw, list) else str(kw), r.get("abstract") or ""]
@@ -120,6 +141,11 @@ def analyze(args) -> int:
     import numpy as np
 
     rows = read_corpus(args.corpus)
+    since, until, period_source = resolve_period(getattr(args, "since", None), getattr(args, "until", None),
+                                                 rows, args.corpus)
+    rows, excluded = exclude_invalid_rows(rows, since, until)
+    if excluded:
+        print(_checks().describe_excluded(excluded), flush=True)
     rows = [r for r in rows if paper_text(r)]
     if len(rows) < 20:
         print(f"논문이 {len(rows)}편뿐이라 묶을 수 없습니다(20편 이상 필요).")
@@ -172,7 +198,9 @@ def analyze(args) -> int:
     meta = {"corpus": str(args.corpus), "papers": len(rows), "years": years,
             "papers_by_year": {y: year_total[y] for y in years}, "model": args.model,
             "k": k, "silhouette_cosine": round(sil, 3), "text": "title + keywords + abstract",
-            "verification_scope": "abstract-only"}
+            "verification_scope": "abstract-only",
+            "period": _checks().format_period(since, until) or None, "period_source": period_source or None,
+            "excluded": [{"kci_id": r.get("kci_id"), "reasons": why} for r, why in excluded]}
     (args.out_dir / "topic_clusters.json").write_text(
         json.dumps({"meta": meta, "clusters": clusters}, ensure_ascii=False, indent=1), encoding="utf-8")
     with (args.out_dir / "topic_assignments.csv").open("w", encoding="utf-8", newline="") as f:
@@ -206,6 +234,7 @@ def write_report(path: Path, meta: dict, clusters: list[dict], labels: dict | No
          f"{meta['k']}묶음으로 나눴다(KMeans, 실루엣 {meta['silhouette_cosine']}).",
          f"- 모델은 `{meta['model']}` — 수업용 작은 모델이다. 더 큰 임베딩 모델을 쓰면 묶음이 의미에 더 가까워질 수 있다.",
          "- 초록 기반이다. 원문을 읽기 전에는 주제·대표 논문 모두 《후보》다.",
+         *_excluded_lines(meta),
          ("- 연도 비교는 두 시점의 비중 차이다. 추세선이 아니며, 한 해 편수 차이가 작으면 우연일 수 있다."
           if two else "- 한 해만 있어 늘었다·줄었다는 말할 수 없다. 이 문서는 그해의 현황이다."), ""]
     if two:
@@ -231,6 +260,17 @@ def write_report(path: Path, meta: dict, clusters: list[dict], labels: dict | No
             L.append(f"- 「{p['title']}」, {au}, 『{p['journal']}』, {p['year']} (KCI {p['kci_id']})")
         L.append("")
     path.write_text("\n".join(L), encoding="utf-8")
+
+
+def _excluded_lines(meta: dict) -> list[str]:
+    ex = meta.get("excluded") or []
+    if not ex:
+        return []
+    period = meta.get("period") or "?"
+    parts = [f"{e.get('kci_id')}({'; '.join(e.get('reasons') or [])})" for e in ex[:10]]
+    more = f" 외 {len(ex) - 10}편" if len(ex) > 10 else ""
+    return [f"- 기간({period}) 밖이거나 받은 내용이 목록의 학술지와 다른 행 {len(ex)}편을 뺐다: "
+            + ", ".join(parts) + more + ". 수집 명령을 다시 보내면 이런 행을 다시 받아 바로잡는다."]
 
 
 def check_labels(args) -> int:
@@ -271,6 +311,8 @@ def main(argv=None) -> int:
     ap.add_argument("--k-min", type=int, default=6)
     ap.add_argument("--k-max", type=int, default=14)
     ap.add_argument("--representatives", type=int, default=5)
+    ap.add_argument("--since", type=int, help="대상 기간 첫 해. 없으면 코퍼스 파일 이름(corpus_2024-2025.jsonl)에서 읽는다")
+    ap.add_argument("--until", type=int, help="대상 기간 끝 해")
     ap.add_argument("--check-labels", action="store_true", help="topic_labels.json 을 검사하고 보고서에 반영")
     a = ap.parse_args(argv)
     if a.check_labels:
