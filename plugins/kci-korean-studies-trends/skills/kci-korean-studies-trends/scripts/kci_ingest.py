@@ -1621,7 +1621,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--journal-field", action="append",
                         help="프로필 field 필터. 키(korean_language) 또는 프로필 field_definitions 의 이름(국어학) 모두 된다")
     parser.add_argument("--journal-sere-id", action="append",
-                        help="프로필에서 이 sereId 학술지만 수집(새로 더한 학술지만 받을 때). 여러 번 지정 가능")
+                        help="프로필에서 이 sereId 학술지만 수집(새로 추가한 학술지만 받을 때). 여러 번 지정 가능")
     parser.add_argument("--per-journal-max", type=int, default=20, help="학술지별 적재 최대 건수. 0 = 제한 없음(연도 범위 전수)")
     parser.add_argument("--journal-scan-max", type=int, default=300,
                         help="학술지명 부분일치 결과에서 정확일치 후보를 찾기 위해 스캔할 최대 건수")

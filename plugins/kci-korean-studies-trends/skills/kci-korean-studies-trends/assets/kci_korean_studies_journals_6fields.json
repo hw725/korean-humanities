@@ -1,7 +1,7 @@
 {
  "profile": "korean-studies-6fields",
  "version": 1,
- "description": "한국학 KCI 학술지 6분야 프로필(2026-11-29). 동봉 47종(v4)을 옮기고 새 학술지를 KCI 실측으로만 더했다. 역사교육은 한국사, 한문교육은 한문학, 한국학 종합은 기타 한국학으로 옮기고, 국어교육은 사용자 결정으로 따로 분야를 둔다. 유학·한국어교육은 15종을 채우지 못해 사용자 결정대로 분야를 두지 않는다. 시대·갈래는 field 가 아니라 source_subfield 에 적는다.",
+ "description": "한국학 KCI 학술지 6분야 프로필(2026-11-29). 동봉 47종(v4)을 옮기고 새 학술지를 KCI 실측으로만 추가했다. 역사교육은 한국사, 한문교육은 한문학, 한국학 종합은 기타 한국학으로 옮기고, 국어교육은 사용자 결정으로 따로 분야를 둔다. 유학·한국어교육은 15종을 채우지 못해 사용자 결정대로 분야를 두지 않는다. 시대·갈래는 field 가 아니라 source_subfield 에 적는다.",
  "selection_policy": "KCI SERE_NM 검색(2021–2025)에서 학술지 표기가 name 또는 aliases 와 정확일치하고, 학술지 권호 페이지에서 2021–2025 논문이 실제로 확인된 학술지만 넣는다. 동명 학술지가 있어 모든 항목에 kci_sere_id 를 적는다(수집기가 sereId 를 먼저 대조).",
  "verification_policy": "2026-11-29 실측: profile/journal_verify.jsonl(검색·표본), profile/sere_counts.jsonl(권호 페이지 2021·2025 편수·등재 구분).",
  "last_verified": "2026-11-29",

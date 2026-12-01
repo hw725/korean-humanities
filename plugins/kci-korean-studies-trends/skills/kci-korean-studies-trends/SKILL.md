@@ -2,7 +2,7 @@
 name: kci-korean-studies-trends
 description: "KCI에서 연도×분야 코퍼스를 모아 주제 클러스터·대표 논문 후보·학술지 분포가 붙은 동향 보고서를 만든다. 《KCI 동향 코퍼스》·《연도별 전공별 동향 보고서》처럼 학술지 전수조사가 필요할 때 쓴다(API 키 불필요)."
 metadata:
-  version: 2.3.0
+  version: 2.3.1
   category: academic-research
   suite: korean-humanities
   tier: portable
@@ -25,7 +25,7 @@ metadata:
 
 | 설정 | 무엇 | 기본값 |
 |---|---|---|
-| **저널 프로파일** | 어떤 학술지를 어떤 전공(field)으로 묶는지 — **이 스킬의 핵심 설정**. 손으로 고치지 않고 `scripts/kci_add_journal.py`로 만들고 더한다(아래 《분야 하나로 시작하기》). 동봉: `assets/kci_korean_studies_journals_6fields.json`(한국학 6분야 141종, 2026-11-29 KCI 실측, 모두 sereId) · 그 분야별 파일 `assets/profiles/<분야>.json` · 옛 `assets/kci_korean_studies_journals.json`(47종) | 동봉 47종 |
+| **저널 프로파일** | 어떤 학술지를 어떤 전공(field)으로 묶는지 — **이 스킬의 핵심 설정**. 손으로 고치지 않고 `scripts/kci_add_journal.py`로 만들고 추가한다(아래 《분야 하나로 시작하기》). 동봉: `assets/kci_korean_studies_journals_6fields.json`(한국학 6분야 141종, 2026-11-29 KCI 실측, 모두 sereId) · 그 분야별 파일 `assets/profiles/<분야>.json` · 옛 `assets/kci_korean_studies_journals.json`(47종) | 동봉 47종 |
 | `KCI_TRENDS_DIR` (환경변수) | 코퍼스·큐·보고서가 쌓이는 작업 루트 | cwd의 `kci-trends/` |
 | `--sleep` | KCI 요청 간격(초) — 수집 에티켓상 줄이지 않는다 | 스크립트 기본 |
 | `--citation-lag-years` | 인용수 사용 하한(발행 후 N년 — 최신 논문 인용수는 무의미) | 2 |
@@ -53,7 +53,7 @@ API 키 불필요 — 공개 검색 페이지를 수집한다. **robots 고지**
 
 ### 분야 하나로 시작하기 (내 학술지 목록)
 
-동봉 141종의 분야별 파일 가운데 하나로 내 목록을 만들고, 필요한 학술지를 이름으로 더한다. 분야는 이름(국어학)이나 키(korean_language) 모두 된다.
+동봉 141종의 분야별 파일 가운데 하나로 내 목록을 만들고, 필요한 학술지를 이름으로 추가한다. 분야는 이름(국어학)이나 키(korean_language) 모두 된다.
 
 | 분야 | 키 | 종수 |
 |---|---|---|
@@ -67,15 +67,17 @@ API 키 불필요 — 공개 검색 페이지를 수집한다. **robots 고지**
 ```bash
 py -3 ${SKILL_DIR}/scripts/kci_add_journal.py --start 국어학 --profile kci-trends/my_journals.json
 py -3 ${SKILL_DIR}/scripts/kci_add_journal.py "한국어 의미학" --profile kci-trends/my_journals.json --no-robots-check
+py -3 ${SKILL_DIR}/scripts/kci_add_journal.py --sere-id 001498 --profile kci-trends/my_journals.json --no-robots-check
 py -3 ${SKILL_DIR}/scripts/kci_add_journal.py --list --profile kci-trends/my_journals.json
 ```
 
-- 더하기는 KCI에서 이름이 똑같은 학술지를 찾아 sereId·발행기관을 채우고, 권호 페이지에서 2021–2025 논문 표본 1편을 확인한 뒤에만 넣는다(`--since`·`--until`로 범위를 바꾼다). `--dry-run`은 찾아서 보여 주기만 한다.
-- 이름이 같은 학술지가 여럿이면 후보와 sereId를 보여 주고 멈춘다 — `--sere-id`로 골라 다시 실행한다. 못 찾으면 검색에 잡힌 비슷한 이름을 알린다.
+- 추가는 KCI에서 이름이 똑같은 학술지를 찾아 sereId·발행기관을 채우고, 권호 페이지에서 2021–2025 논문 표본 1편을 확인한 뒤에만 넣는다(`--since`·`--until`로 범위를 바꾼다). `--dry-run`은 찾아서 보여 주기만 한다.
+- 이름이 정확히 맞지 않거나 같은 이름이 여럿이면 검색에 잡힌 학술지를 한 줄씩(`--sere-id`·이름·발행기관·검색에 잡힌 논문 수) 보여 주고 멈춘다. 맞는 줄의 `--sere-id 000000` 부분을 학술지 이름 대신 넣어 다시 실행한다. 띄어 쓴 낱말 하나(「의미학」, 한자 「大東漢文學」)로도 찾는다 — KCI 검색은 낱말 단위라 「대동한문」처럼 낱말 앞부분만 주면 잡히지 않는다(2026-12-01 실측).
+- `--sere-id`만 주면 이름 검색을 건너뛰고 학술지 페이지에서 이름을, 표본 논문에서 발행기관을 읽는다. sereId는 KCI 학술지 페이지 주소의 `sereId=` 뒤 숫자다 — 손으로 찾으려면 KCI 첫 화면 위 메뉴 「학술지 검색」을 누르고(1번), 학술지 이름을 넣어 검색한 뒤, 결과의 학술지 이름을 누르면(2번) 학술지 상세 화면 주소창에 `poCitaView.kci?sereId=001498&from=sereDetail`처럼 보인다. 화면 본문에는 sereId가 없다. 웹사이트 학술지 검색도 낱말 단위라 「대동한문」은 0건, 「대동한문학」은 1건이다(2026-12-01 실측).
 - 내 목록에 분야가 하나면 `--field`를 생략한다. 목록에 없는 새 분야는 `--field 유학 --new-field`.
 - 고치기 전 판은 `<목록>.json.bak`에 남는다.
 
-내 목록으로 5년을 한 번에 받고(`--per-journal-max 0` = 제한 없음), 나중에 더한 학술지만 받을 때는 `--journal-sere-id`를 붙인다:
+내 목록으로 5년을 한 번에 받고(`--per-journal-max 0` = 제한 없음), 나중에 추가한 학술지만 받을 때는 `--journal-sere-id`를 붙인다:
 
 ```bash
 py -3 ${SKILL_DIR}/scripts/kci_ingest.py --journal-profile kci-trends/my_journals.json --since 2021 --until 2025 --per-journal-max 0 --dry-run --corpus-out kci-trends/my_2021-2025_corpus.jsonl --no-robots-check
