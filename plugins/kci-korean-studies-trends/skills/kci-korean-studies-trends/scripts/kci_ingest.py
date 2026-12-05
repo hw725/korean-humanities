@@ -955,7 +955,7 @@ def load_seen(queue_dir: Path) -> set[str]:
     if not seen_path.exists():
         return set()
     out: set[str] = set()
-    with seen_path.open("r", encoding="utf-8") as f:
+    with seen_path.open("r", encoding="utf-8", errors="replace") as f:
         for line in f:
             try:
                 data = json.loads(line)
@@ -975,7 +975,7 @@ def _ids_in_corpus(corpus_out: Path) -> set[str]:
     out: set[str] = set()
     if not corpus_out.exists():
         return out
-    with corpus_out.open("r", encoding="utf-8") as f:
+    with corpus_out.open("r", encoding="utf-8", errors="replace") as f:
         for line in f:
             try:
                 data = json.loads(line)
@@ -1010,7 +1010,7 @@ def load_corpus_seen(queue_dir: Path, corpus_out: Optional[Path] = None) -> set[
     if not path.exists():
         return set()
     out: set[str] = set()
-    with path.open("r", encoding="utf-8") as f:
+    with path.open("r", encoding="utf-8", errors="replace") as f:
         for line in f:
             try:
                 data = json.loads(line)
@@ -1039,7 +1039,7 @@ def load_corpus_state(
     urls: dict[str, set[str]] = {}
     if not corpus_out.exists():
         return seen, bad
-    with corpus_out.open("r", encoding="utf-8") as f:
+    with corpus_out.open("r", encoding="utf-8", errors="replace") as f:
         for line in f:
             try:
                 data = json.loads(line)
@@ -1067,7 +1067,7 @@ def replace_corpus_row(corpus_out: Path, kci_id: str, record: dict) -> None:
     """같은 kci_id 의 행을 모두 빼고 새 행 하나를 그 자리(첫 자리)에 쓴다. 임시 파일에 쓴 뒤 바꿔 끼운다."""
     tmp = corpus_out.with_name(corpus_out.name + ".tmp")
     placed = False
-    with corpus_out.open("r", encoding="utf-8") as src, tmp.open("w", encoding="utf-8", newline="") as dst:
+    with corpus_out.open("r", encoding="utf-8", errors="replace") as src, tmp.open("w", encoding="utf-8", newline="") as dst:
         for line in src:
             try:
                 data = json.loads(line)
@@ -1141,7 +1141,19 @@ def append_corpus(
         replace_corpus_row(corpus_out, article.kci_id, record)
         return
     with corpus_out.open("a", encoding="utf-8") as f:
+        if _ends_without_newline(corpus_out):
+            # 수집 중 창을 닫아 마지막 줄이 반쯤 쓰였다(2026-12-05) — 새 행이 그 뒤에 붙어 함께 깨지지 않게 줄을 바꾼다
+            f.write("\n")
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def _ends_without_newline(path: Path) -> bool:
+    """비어 있지 않은 파일이 줄바꿈으로 끝나지 않으면 True."""
+    if not path.exists() or path.stat().st_size == 0:
+        return False
+    with path.open("rb") as f:
+        f.seek(-1, os.SEEK_END)
+        return f.read(1) != b"\n"
 
 
 def unique_pdf_path(target_dir: Path, article: KCIArticle) -> Path:

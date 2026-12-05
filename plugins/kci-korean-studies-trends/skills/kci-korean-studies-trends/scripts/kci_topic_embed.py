@@ -47,7 +47,7 @@ def _load_terms_module():
 
 def read_corpus(path: Path) -> list[dict]:
     rows, seen = [], set()
-    with path.open(encoding="utf-8") as f:
+    with path.open(encoding="utf-8", errors="replace") as f:
         for line in f:
             line = line.strip()
             if not line:

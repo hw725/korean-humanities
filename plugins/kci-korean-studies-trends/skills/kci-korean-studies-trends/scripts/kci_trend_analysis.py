@@ -113,18 +113,38 @@ def clean_text(value: object) -> str:
     return value.strip()
 
 
-def load_jsonl(path: Path) -> list[dict[str, object]]:
+def load_jsonl(path: Path) -> tuple[list[dict[str, object]], list[int]]:
+    """(읽은 행, JSON 으로 읽히지 않아 건너뛴 줄 번호).
+
+    수집 중 창을 닫으면 마지막 줄이 반쯤 쓰인다(2026-12-05). 멈추지 않고 그 줄만 건너뛴다 —
+    kci_topic_embed.py 와 같은 동작. 건너뛴 줄 수는 보고서 「조사 범위」에 적는다.
+    """
     records: list[dict[str, object]] = []
-    with path.open("r", encoding="utf-8") as f:
+    skipped: list[int] = []
+    with path.open("r", encoding="utf-8", errors="replace") as f:
         for line_no, line in enumerate(f, start=1):
             line = line.strip()
             if not line:
                 continue
             try:
-                records.append(json.loads(line))
-            except json.JSONDecodeError as e:
-                raise ValueError(f"{path}:{line_no} JSON decode failed: {e}") from e
-    return records
+                data = json.loads(line)
+            except json.JSONDecodeError:
+                skipped.append(line_no)
+                continue
+            if not isinstance(data, dict):
+                skipped.append(line_no)
+                continue
+            records.append(data)
+    return records, skipped
+
+
+def describe_skipped_lines(skipped: list[int], limit: int = 10) -> str:
+    shown = ", ".join(str(n) for n in skipped[:limit])
+    more = f" 외 {len(skipped) - limit}줄" if len(skipped) > limit else ""
+    return (
+        f"JSON 으로 읽히지 않는 코퍼스 줄 {len(skipped)}줄은 건너뛰었다(줄 번호 {shown}{more}). "
+        "수집 중 창을 닫아 반쯤 쓰인 줄일 수 있다 — 수집 명령을 다시 보내면 그 논문을 다시 받는다"
+    )
 
 
 def load_profile(path: Path) -> list[dict[str, object]]:
@@ -664,6 +684,7 @@ def build_outputs(
     selected_fields: Optional[set[str]],
     period_label: str = "",
     excluded: Optional[list[tuple[dict[str, object], list[str]]]] = None,
+    skipped_lines: Optional[list[int]] = None,
 ) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     report_path.parent.mkdir(parents=True, exist_ok=True)
@@ -818,6 +839,7 @@ def build_outputs(
             selected_fields=selected_fields,
             period_label=period_label,
             excluded=excluded or [],
+            skipped_lines=skipped_lines or [],
         ),
         encoding="utf-8",
     )
@@ -848,6 +870,7 @@ def render_report(
     selected_fields: Optional[set[str]],
     period_label: str = "",
     excluded: Optional[list[tuple[dict[str, object], list[str]]]] = None,
+    skipped_lines: Optional[list[int]] = None,
 ) -> str:
     title_year = str(year) if year else window_label
     scope_label = "한국학"
@@ -874,8 +897,10 @@ def render_report(
         lines.append(f"- 대상 기간: {period_label}")
     if excluded:
         lines.append(f"- {describe_excluded(excluded)}")
+    if skipped_lines:
+        lines.append(f"- {describe_skipped_lines(skipped_lines)}")
     lines += [
-        f"- 대상 학술지: 엑셀 기반 KCI 프로필 {profile_count}종",
+        f"- 대상 학술지: 내 학술지 목록 {profile_count}종",
         "- 근거 자료: KCI 서지정보, 초록, 키워드",
         "- 본문 PDF 확인 전이므로 개별 논문 내용 판단은 초록 기준(abstract-only)으로 제한 — 초록은 검증 layer가 아니며 wiki 근거로 인용하지 않는다",
         "- 보고서의 주제어·대표 논문은 코퍼스 기반 후보이며, 본문 독해 전 확정 판단으로 쓰지 않음",
@@ -983,7 +1008,10 @@ def main() -> int:
     parser.add_argument("--no-citations", action="store_true", help="연도와 무관하게 피인용 지표를 사용하지 않음")
     args = parser.parse_args()
 
-    records = dedupe_records(load_jsonl(args.corpus))
+    raw_records, skipped_lines = load_jsonl(args.corpus)
+    if skipped_lines:
+        print(f"[알림] {describe_skipped_lines(skipped_lines)}", file=sys.stderr)
+    records = dedupe_records(raw_records)
     profile = load_profile(args.profile)
     defs = load_field_definitions(args.profile)
     FIELD_LABELS.update(defs)  # 프로파일이 적은 분야 이름을 보고서에 쓴다(국어교육 등 새 분야)
@@ -1029,6 +1057,7 @@ def main() -> int:
         selected_fields=selected_fields,
         period_label=period_label,
         excluded=excluded,
+        skipped_lines=skipped_lines,
     )
     print(json.dumps({
         "corpus": str(args.corpus),
@@ -1036,6 +1065,7 @@ def main() -> int:
         "period": period_label or None,
         "period_source": period_source or None,
         "excluded_rows": len(excluded),
+        "skipped_lines": len(skipped_lines),
         "out_dir": str(args.out_dir),
         "report": str(args.report),
         "citation_cutoff_year": citation_cutoff,
